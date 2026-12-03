@@ -433,94 +433,133 @@ notifyKulzzyParent();
 
 function navigateKulzzy(view){saveKulzzyHistory(view);renderKulzzyView(view);}
 
-/* BACK FUNCTION */
-function goBackInKulzzyNavigation(){
+/* =========================================
+   KULZZY RADIO — FIXED BACK NAVIGATION
+========================================= */
 
-if(kulzzyCurrentView?.type==="more-detail"){
+const KULZZY_PARENT_ORIGIN = "https://kulzzy.github.io";
+const KULZZY_MUSIC_ORIGIN = "https://kulzzy.github.io";
 
-kulzzyViewStack=[{type:"section",section:"more"}];
-kulzzyCurrentView={type:"section",section:"more"};
+let kulzzyCurrentView = {
+    type: "section",
+    section: "home"
+};
 
-closeMorePage();
-closeHomePage();
+let kulzzyViewStack = [];
+let kulzzyBackNoticeTimer = null;
 
-const menu=$("kulzzyMorePagesMenu");
-if(menu)menu.style.display="flex";
+function showKulzzyBackMessage(message) {
+    const notice = $("kulzzyBackNotice");
+    if (!notice) return;
 
-document.querySelectorAll(".kulzzyNavBtn").forEach(button=>{
-button.classList.toggle("active",button.dataset.section==="more");
-});
+    notice.textContent = message;
+    notice.style.display = "block";
 
-document.querySelectorAll(".kulzzySection").forEach(section=>{
-section.classList.toggle("active",section.id==="kulzzy-more");
-});
+    clearTimeout(kulzzyBackNoticeTimer);
 
-$("kulzzyContent").scrollTop=0;
-notifyKulzzyParent();
-return true;
+    kulzzyBackNoticeTimer = setTimeout(() => {
+        notice.style.display = "none";
+    }, 1800);
 }
 
-kulzzyViewStack=[{type:"section",section:"voters"}];
-kulzzyCurrentView={type:"section",section:"voters"};
+function notifyKulzzyParent() {
+    const depth = Math.max(0, kulzzyViewStack.length - 1);
 
-closeMorePage();
-closeHomePage();
-
-const grid=$("kulzzyVotersGrid");
-const detail=$("kulzzyVotersDetail");
-
-if(grid)grid.style.display="grid";
-
-if(detail){
-detail.style.display="none";
-detail.innerHTML="";
+    try {
+        window.parent.postMessage({
+            type: "KULZZY_NAV_STATE",
+            depth: depth,
+            atRoot: depth === 0
+        }, KULZZY_PARENT_ORIGIN);
+    } catch (error) {
+        console.warn("Navigation state notification failed:", error);
+    }
 }
 
-document.querySelectorAll(".kulzzyNavBtn").forEach(button=>{
-button.classList.toggle("active",button.dataset.section==="voters");
-});
+function saveKulzzyHistory(view, replace = false) {
+    if (!view) return;
 
-document.querySelectorAll(".kulzzySection").forEach(section=>{
-section.classList.toggle("active",section.id==="kulzzy-voters");
-});
+    const next = { ...view };
 
-$("kulzzyContent").scrollTop=0;
-loadKulzzyVoters();
-notifyKulzzyParent();
-return true;
+    if (replace || kulzzyViewStack.length === 0) {
+        kulzzyViewStack = [next];
+    } else {
+        const current =
+            kulzzyViewStack[kulzzyViewStack.length - 1];
+
+        if (JSON.stringify(current) !== JSON.stringify(next)) {
+            kulzzyViewStack.push(next);
+        }
+    }
+
+    kulzzyCurrentView = next;
+    notifyKulzzyParent();
 }
 
-window.addEventListener("message",function(event){
-
-const detail=$("kulzzyVotersDetail");
-const wrapperFrame=detail?.querySelector(".kulzzyVoterDetailBody iframe");
-
-if(
-wrapperFrame &&
-event.source===wrapperFrame.contentWindow &&
-(
-event.data?.type==="KULZZY_APP_BACK" ||
-event.data?.type==="KULZZY_RETURN_TO_VOTING_COMPETITIONS"
-)
-){
-goBackInKulzzyNavigation();
-return;
+function navigateKulzzy(view) {
+    saveKulzzyHistory(view);
+    renderKulzzyView(view);
 }
 
-if(
-event.origin===KULZZY_PARENT_ORIGIN &&
-event.source===window.parent
-){
-if(event.data?.type==="KULZZY_APP_BACK"){
-goBackInKulzzyNavigation();
+/* RETURN TO THE ACTUAL PREVIOUS PAGE */
+function goBackInKulzzyNavigation() {
+
+    if (kulzzyViewStack.length <= 1) {
+        notifyKulzzyParent();
+        return false;
+    }
+
+    // Remove the current page.
+    kulzzyViewStack.pop();
+
+    // Restore the actual previous page.
+    const previousView =
+        kulzzyViewStack[kulzzyViewStack.length - 1];
+
+    kulzzyCurrentView = { ...previousView };
+
+    renderKulzzyView(previousView);
+
+    notifyKulzzyParent();
+
+    return true;
 }
 
-if(event.data?.type==="KULZZY_REQUEST_STATE"){
-notifyKulzzyParent();
-}
+/* RECEIVE BACK COMMANDS FROM MAIN APP */
+window.addEventListener("message", function(event) {
 
-return;
-}
+    const detail = $("kulzzyVotersDetail");
+
+    const wrapperFrame =
+        detail?.querySelector(".kulzzyVoterDetailBody iframe");
+
+    if (
+        wrapperFrame &&
+        event.source === wrapperFrame.contentWindow &&
+        (
+            event.data?.type === "KULZZY_APP_BACK" ||
+            event.data?.type ===
+                "KULZZY_RETURN_TO_VOTING_COMPETITIONS"
+        )
+    ) {
+        goBackInKulzzyNavigation();
+        return;
+    }
+
+    if (
+        event.origin === KULZZY_PARENT_ORIGIN &&
+        event.source === window.parent
+    ) {
+
+        if (event.data?.type === "KULZZY_APP_BACK") {
+            goBackInKulzzyNavigation();
+        }
+
+        if (event.data?.type === "KULZZY_REQUEST_STATE") {
+            notifyKulzzyParent();
+        }
+
+    }
 
 });
 
