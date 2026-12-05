@@ -40,8 +40,6 @@ isolation:isolate;
 overflow:visible;
 }
 
-/* SIX PREMIUM FULL-WIDTH COLOUR LINES */
-
 #kulzzyNav::before{
 content:"";
 position:absolute;
@@ -66,8 +64,6 @@ height:16px;
 pointer-events:none;
 z-index:0;
 }
-
-/* PREMIUM NAVIGATION BUTTONS */
 
 .kulzzyNavBtn{
 position:relative;
@@ -154,8 +150,6 @@ text-shadow:0 1px 3px #600000;
 filter:brightness(1.12);
 }
 
-/* BUTTON COLOURS */
-
 .kulzzyNavBtn[data-section="home"]{color:#ffffff}
 .kulzzyNavBtn[data-section="voters"]{color:#07152f;text-shadow:0 1px 1px rgba(255,255,255,.35)}
 .kulzzyNavBtn[data-section="wishes"]{color:#58e8ff}
@@ -165,6 +159,7 @@ filter:brightness(1.12);
 
 .kulzzyNavBtn:hover{filter:brightness(1.18)}
 .kulzzyNavBtn:active{background:rgba(255,255,255,.14)}
+
 .kulzzyNavBtn.active{
 background:rgba(255,255,255,.08);
 box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 7px rgba(255,215,0,.35);
@@ -253,6 +248,45 @@ touch-action:auto!important
 .kulzzyPublishedContent img{max-width:100%;height:auto}
 .kulzzyPublishedContent iframe{display:block;width:100%!important;max-width:100%!important;border:0}
 .kulzzyPublishedContent table{max-width:100%}
+
+#kulzzyCommunityRefreshBar{
+width:100%;
+padding:8px 10px;
+background:#07152f;
+display:flex;
+justify-content:flex-end;
+align-items:center;
+border-bottom:1px solid rgba(255,215,0,.2);
+}
+
+#kulzzyCommunityRefresh{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:7px;
+min-height:38px;
+padding:8px 15px;
+border:1px solid #ffd700;
+border-radius:9px;
+background:linear-gradient(145deg,#ffe98a,#d99b12);
+color:#07152f;
+font-size:12px;
+font-weight:900;
+cursor:pointer;
+touch-action:manipulation;
+-webkit-tap-highlight-color:transparent;
+box-shadow:0 2px 7px rgba(0,0,0,.25);
+}
+
+#kulzzyCommunityRefresh:active{
+transform:scale(.97);
+filter:brightness(1.1);
+}
+
+#kulzzyCommunityRefresh:disabled{
+opacity:.65;
+cursor:wait;
+}
 
 #kulzzyMorePagesMenu{
 width:100%;
@@ -691,7 +725,16 @@ pointer-events:none
 </section>
 
 <section id="kulzzy-chat" class="kulzzySection">
+
+<div id="kulzzyCommunityRefreshBar">
+<button type="button" id="kulzzyCommunityRefresh">
+<span>↻</span>
+<span>REFRESH COMMUNITY</span>
+</button>
+</div>
+
 <div id="kulzzyPublished-chat" class="kulzzyPublishedContent"></div>
+
 </section>
 
 <section id="kulzzy-more" class="kulzzySection">
@@ -1088,6 +1131,102 @@ return sectionLoading[section];
 
 
 /* =========================================
+   COMMUNITY REFRESH
+========================================= */
+
+let communityRefreshing=false;
+
+async function refreshCommunityContent(){
+
+if(communityRefreshing)return;
+
+const button=$("kulzzyCommunityRefresh");
+const container=$("kulzzyPublished-chat");
+
+if(!container)return;
+
+if(button){
+button.disabled=true;
+button.innerHTML="<span>↻</span><span>REFRESHING COMMUNITY...</span>";
+}
+
+showIndicatorIfAvailable("Refreshing Community...",0);
+
+if(!db){
+
+showPageStatus(
+container,
+"The Firebase connection did not start. Check your internet connection and try again.",
+()=>refreshCommunityContent()
+);
+
+if(button){
+button.disabled=false;
+button.innerHTML="<span>↻</span><span>REFRESH COMMUNITY</span>";
+}
+
+hideIndicatorIfAvailable();
+
+return;
+}
+
+communityRefreshing=true;
+
+try{
+
+delete sectionCache.chat;
+
+const snapshot=await get(ref(db,"kulzzyContent/chat"));
+
+const html=snapshot.exists()?getPageHTML(snapshot.val()):"";
+
+displayNormalContent("chat",html);
+
+if(!html.trim()){
+
+showPageStatus(
+container,
+"No published Community content was found. Check that the Community page is published in the admin panel."
+);
+
+}else{
+
+showIndicatorIfAvailable("Community refreshed successfully!",0);
+
+}
+
+}catch(error){
+
+console.error("Community refresh error:",error);
+
+showPageStatus(
+container,
+"Community could not refresh. Check your internet connection or Firebase database permissions, then try again.",
+()=>refreshCommunityContent()
+);
+
+}finally{
+
+communityRefreshing=false;
+
+if(button){
+button.disabled=false;
+button.innerHTML="<span>↻</span><span>REFRESH COMMUNITY</span>";
+}
+
+window.setTimeout(()=>{
+hideIndicatorIfAvailable();
+},900);
+
+}
+}
+
+$("kulzzyCommunityRefresh")?.addEventListener("click",()=>{
+refreshCommunityContent();
+});
+
+
+/* =========================================
    HOME PAGE
 ========================================= */
 
@@ -1237,7 +1376,7 @@ if(text.includes("install")||text.includes("app"))return "📱";
 return "📄";
 }
 
-function loadMorePages(){
+function loadMorePages(forceRefresh=false){
 
 const menu=$("kulzzyMorePagesMenu");
 
@@ -1248,13 +1387,13 @@ if(!db){
 showPageStatus(
 menu,
 "The Firebase connection did not start, so More pages cannot load. Check your connection and reload.",
-()=>loadMorePages()
+()=>loadMorePages(true)
 );
 
 return Promise.resolve();
 }
 
-if(morePagesLoaded)return Promise.resolve();
+if(morePagesLoaded&&!forceRefresh)return Promise.resolve();
 
 if(morePagesLoading)return morePagesLoading;
 
@@ -1324,7 +1463,7 @@ menu,
 "More pages could not load from Firebase. Check your internet connection or database permissions, then try again.",
 ()=>{
 morePagesLoaded=false;
-loadMorePages();
+loadMorePages(true);
 }
 );
 
@@ -1426,7 +1565,7 @@ return page[key];
 return "";
 }
 
-function loadKulzzyVoters(){
+function loadKulzzyVoters(forceRefresh=false){
 
 const grid=$("kulzzyVotersGrid");
 const detail=$("kulzzyVotersDetail");
@@ -1438,13 +1577,13 @@ if(!db){
 showPageStatus(
 grid,
 "The Firebase connection did not start, so voting competitions cannot load. Check your connection and reload.",
-()=>loadKulzzyVoters()
+()=>loadKulzzyVoters(true)
 );
 
 return Promise.resolve();
 }
 
-if(kulzzyVotersLoaded)return Promise.resolve();
+if(kulzzyVotersLoaded&&!forceRefresh)return Promise.resolve();
 
 if(kulzzyVotersLoading)return kulzzyVotersLoading;
 
@@ -1533,7 +1672,7 @@ grid,
 "Voting competitions could not be retrieved from Firebase. Check your internet connection or database permissions, then try again.",
 ()=>{
 kulzzyVotersLoaded=false;
-loadKulzzyVoters();
+loadKulzzyVoters(true);
 }
 );
 
@@ -1693,6 +1832,17 @@ item.classList.toggle("active",item===button);
 
 if(section!=="home"&&homeOverlay){
 homeOverlay.classList.remove("open");
+}
+
+/*
+IMPORTANT FIX:
+Whenever More is restored from navigation history,
+close the opened More page first so the More menu
+becomes visible again.
+*/
+
+if(section==="more"){
+closeMorePage();
 }
 
 if(section!=="more"&&moreContent){
@@ -1915,6 +2065,11 @@ indicator.textContent="↓ Pull down to refresh";
 indicator.style.transform="translate(-50%,-12px)";
 }
 
+/* Used by Community refresh outside this closure */
+
+window.kulzzyShowRefreshIndicator=showIndicator;
+window.kulzzyHideRefreshIndicator=hideIndicator;
+
 function resetGesture(){
 
 tracking=false;
@@ -2089,9 +2244,23 @@ if(shouldRefresh){
 const home=$("kulzzyHomePageContent");
 
 if(home&&home.classList.contains("open")){
+
 refreshHomeContent();
+
 }else{
+
+const chatSection=$("kulzzy-chat");
+
+if(chatSection&&chatSection.classList.contains("active")){
+
+refreshCommunityContent();
+
+}else{
+
 refreshWholeNavigation();
+
+}
+
 }
 
 }else{
@@ -2112,6 +2281,27 @@ hideIndicator();
 },{passive:true,capture:true});
 
 })();
+
+
+/* =========================================
+   REFRESH INDICATOR HELPERS
+========================================= */
+
+function showIndicatorIfAvailable(message,distance){
+
+if(typeof window.kulzzyShowRefreshIndicator==="function"){
+window.kulzzyShowRefreshIndicator(message,distance);
+}
+
+}
+
+function hideIndicatorIfAvailable(){
+
+if(typeof window.kulzzyHideRefreshIndicator==="function"){
+window.kulzzyHideRefreshIndicator();
+}
+
+}
 
 </script>
 </body>
