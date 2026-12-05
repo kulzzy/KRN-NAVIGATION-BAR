@@ -1132,6 +1132,9 @@ return sectionLoading[section];
 
 /* =========================================
    COMMUNITY REFRESH
+   IMPORTANT:
+   Do not replace Community HTML or rerun its
+   scripts here. Doing so can reset login state.
 ========================================= */
 
 let communityRefreshing=false;
@@ -1145,64 +1148,70 @@ const container=$("kulzzyPublished-chat");
 
 if(!container)return;
 
+communityRefreshing=true;
+
 if(button){
 button.disabled=true;
-button.innerHTML="<span>↻</span><span>REFRESHING COMMUNITY...</span>";
+button.innerHTML="<span>↻</span><span>CHECKING COMMUNITY...</span>";
 }
 
-showIndicatorIfAvailable("Refreshing Community...",0);
-
-if(!db){
-
-showPageStatus(
-container,
-"The Firebase connection did not start. Check your internet connection and try again.",
-()=>refreshCommunityContent()
-);
-
-if(button){
-button.disabled=false;
-button.innerHTML="<span>↻</span><span>REFRESH COMMUNITY</span>";
-}
-
-hideIndicatorIfAvailable();
-
-return;
-}
-
-communityRefreshing=true;
+showIndicatorIfAvailable("Checking Community...",0);
 
 try{
 
-delete sectionCache.chat;
+if(!db){
+throw new Error("Firebase connection is not available.");
+}
+
+/*
+Fetch the latest published Community record,
+but do not replace the live page DOM.
+
+This preserves active login forms, iframe state,
+chat sessions and other running Community features.
+*/
 
 const snapshot=await get(ref(db,"kulzzyContent/chat"));
 
-const html=snapshot.exists()?getPageHTML(snapshot.val()):"";
+if(!snapshot.exists()){
 
-displayNormalContent("chat",html);
-
-if(!html.trim()){
-
-showPageStatus(
-container,
-"No published Community content was found. Check that the Community page is published in the admin panel."
-);
+showIndicatorIfAvailable("Community is currently unavailable.",0);
 
 }else{
 
-showIndicatorIfAvailable("Community refreshed successfully!",0);
+/*
+Notify Community content that a refresh was requested.
+An embedded Community app can listen for this event
+without having its page reloaded.
+*/
+
+window.dispatchEvent(
+new CustomEvent("kulzzy:community-refresh")
+);
+
+container.querySelectorAll("iframe").forEach(frame=>{
+
+try{
+frame.contentWindow?.postMessage({
+type:"KULZZY_COMMUNITY_REFRESH"
+},"*");
+}catch(error){
+console.warn("Community refresh message could not be sent:",error);
+}
+
+});
+
+showIndicatorIfAvailable("Community checked. Your session is preserved.",0);
 
 }
 
 }catch(error){
 
-console.error("Community refresh error:",error);
+console.error("Community refresh check failed:",error);
 
-showPageStatus(
-container,
-"Community could not refresh. Check your internet connection or Firebase database permissions, then try again.",
-()=>refreshCommunityContent()
+showIndicatorIfAvailable(
+"Could not check Community. Your current session is still open.",
+0
 );
 
 }finally{
@@ -1216,7 +1225,7 @@ button.innerHTML="<span>↻</span><span>REFRESH COMMUNITY</span>";
 
 window.setTimeout(()=>{
 hideIndicatorIfAvailable();
-},900);
+},1400);
 
 }
 }
@@ -1315,8 +1324,6 @@ homePageLoading=get(ref(db,"kulzzyContent/home")).then(snapshot=>{
 
 homePageHTML=snapshot.exists()?getPageHTML(snapshot.val()):"";
 homePageLoaded=true;
-
-displayNormalContent("home",homePageHTML);
 
 if(overlay.classList.contains("open")){
 renderHomeOverlay();
@@ -1834,13 +1841,6 @@ if(section!=="home"&&homeOverlay){
 homeOverlay.classList.remove("open");
 }
 
-/*
-IMPORTANT FIX:
-Whenever More is restored from navigation history,
-close the opened More page first so the More menu
-becomes visible again.
-*/
-
 if(section==="more"){
 closeMorePage();
 }
@@ -2010,6 +2010,8 @@ loadKulzzyVoters()
 
 /* =========================================
    PULL DOWN REFRESH
+   Refresh only the current page.
+   NEVER reload the entire navigation app.
 ========================================= */
 
 (function(){
@@ -2065,8 +2067,6 @@ indicator.textContent="↓ Pull down to refresh";
 indicator.style.transform="translate(-50%,-12px)";
 }
 
-/* Used by Community refresh outside this closure */
-
 window.kulzzyShowRefreshIndicator=showIndicator;
 window.kulzzyHideRefreshIndicator=hideIndicator;
 
@@ -2078,83 +2078,177 @@ currentDistance=0;
 
 }
 
-function refreshWholeNavigation(){
+
+/* HOME REFRESH */
+
+async function refreshHomeContent(){
 
 if(refreshing)return;
 
 refreshing=true;
-
-resetGesture();
-
-showIndicator("Refreshing all pages...",0);
-
-window.setTimeout(()=>{
-window.location.reload();
-},350);
-
-}
-
-function refreshHomeContent(){
-
-if(refreshing)return;
-
-refreshing=true;
-
 resetGesture();
 
 showIndicator("Refreshing Home...",0);
 
 if(!db){
 
+showIndicator("Home refresh unavailable. Check connection.",0);
+
+window.setTimeout(()=>{
 refreshing=false;
 hideIndicator();
+},1200);
 
 return;
 }
 
-homePageLoaded=false;
-homePageHTML="";
-homePageLoading=null;
+try{
 
-const box=$("kulzzyHomeOverlayBox");
-
-if(box)box.innerHTML="";
-
-get(ref(db,"kulzzyContent/home")).then(snapshot=>{
+const snapshot=await get(ref(db,"kulzzyContent/home"));
 
 homePageHTML=snapshot.exists()?getPageHTML(snapshot.val()):"";
-
 homePageLoaded=true;
 
-displayNormalContent("home",homePageHTML);
+/*
+Only rebuild the Home overlay if Home is currently visible.
+Do not reload the navigation app.
+*/
 
-if(
-$("kulzzyHomePageContent")?.classList.contains("open")
-){
+if($("kulzzyHomePageContent")?.classList.contains("open")){
 renderHomeOverlay();
 }
 
 showIndicator("Home refreshed successfully!",0);
 
-}).catch(error=>{
+}catch(error){
 
 console.error("Home refresh error:",error);
 
 showIndicator("Home refresh failed. Try again.",0);
 
-}).finally(()=>{
+}finally{
 
 window.setTimeout(()=>{
 
 refreshing=false;
-
 hideIndicator();
 
-},700);
-
-});
+},1000);
 
 }
+
+}
+
+
+/* REFRESH THE CURRENT SECTION ONLY */
+
+async function refreshCurrentPage(){
+
+if(refreshing)return;
+
+const more=$("kulzzyMorePageContent");
+const home=$("kulzzyHomePageContent");
+const chat=$("kulzzy-chat");
+
+if(more&&more.classList.contains("open")){
+
+refreshing=true;
+showIndicator("Refreshing More page...",0);
+
+try{
+morePagesLoaded=false;
+await loadMorePages(true);
+showIndicator("More pages refreshed!",0);
+}catch(error){
+console.error(error);
+showIndicator("More pages could not refresh.",0);
+}
+
+window.setTimeout(()=>{
+refreshing=false;
+hideIndicator();
+},900);
+
+return;
+}
+
+if(home&&home.classList.contains("open")){
+refreshHomeContent();
+return;
+}
+
+if(chat&&chat.classList.contains("active")){
+refreshCommunityContent();
+return;
+}
+
+const activeSection=document.querySelector(".kulzzySection.active");
+
+if(!activeSection){
+refreshing=false;
+hideIndicator();
+return;
+}
+
+const section=activeSection.id.replace("kulzzy-","");
+
+refreshing=true;
+resetGesture();
+
+showIndicator("Refreshing "+section.toUpperCase()+"...",0);
+
+try{
+
+if(section==="voters"){
+
+kulzzyVotersLoaded=false;
+kulzzyVotersLoading=null;
+
+await loadKulzzyVoters(true);
+
+}else if(section==="more"){
+
+morePagesLoaded=false;
+
+await loadMorePages(true);
+
+}else if(normalSections.includes(section)){
+
+/*
+Refresh only the selected section.
+Do not reload the parent navigation document.
+*/
+
+delete sectionCache[section];
+delete sectionLoading[section];
+
+await loadNormalSection(section);
+
+}
+
+showIndicator(section.toUpperCase()+" refreshed!",0);
+
+}catch(error){
+
+console.error("Section refresh error:",section,error);
+
+showIndicator("Refresh failed. Please try again.",0);
+
+}finally{
+
+window.setTimeout(()=>{
+
+refreshing=false;
+hideIndicator();
+
+},900);
+
+}
+
+}
+
+
+/* TOUCH GESTURES */
 
 document.addEventListener("touchstart",function(event){
 
@@ -2241,27 +2335,7 @@ resetGesture();
 
 if(shouldRefresh){
 
-const home=$("kulzzyHomePageContent");
-
-if(home&&home.classList.contains("open")){
-
-refreshHomeContent();
-
-}else{
-
-const chatSection=$("kulzzy-chat");
-
-if(chatSection&&chatSection.classList.contains("active")){
-
-refreshCommunityContent();
-
-}else{
-
-refreshWholeNavigation();
-
-}
-
-}
+refreshCurrentPage();
 
 }else{
 
