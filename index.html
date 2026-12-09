@@ -1881,9 +1881,8 @@ return;
 }
 
 /*
-WISHES IS NOW CONTROLLED ENTIRELY BY ADMIN.
-Fetch the latest published Wishes HTML from Firebase
-whenever the Wishes tab is opened.
+WISHES IS CONTROLLED ENTIRELY BY ADMIN.
+Its published content is loaded from Firebase.
 */
 
 if(section==="wishes"){
@@ -2071,7 +2070,9 @@ currentDistance=0;
 }
 
 
-/* HOME REFRESH */
+/* =========================================
+   FORCE REFRESH HOME FROM FIREBASE
+========================================= */
 
 async function refreshHomeContent(){
 
@@ -2096,11 +2097,18 @@ return;
 
 try{
 
+// Fetch a fresh copy of the Home content from Firebase.
 const snapshot=await get(ref(db,"kulzzyContent/home"));
 
-homePageHTML=snapshot.exists()?getPageHTML(snapshot.val()):"";
+const freshHTML=snapshot.exists()
+?getPageHTML(snapshot.val())
+:"";
+
+// Replace the old cached Home content.
+homePageHTML=freshHTML;
 homePageLoaded=true;
 
+// Display the newly fetched content if Home is still open.
 if($("kulzzyHomePageContent")?.classList.contains("open")){
 renderHomeOverlay();
 }
@@ -2127,7 +2135,40 @@ hideIndicator();
 }
 
 
-/* REFRESH THE CURRENT SECTION ONLY */
+/* =========================================
+   FORCE REFRESH WISHES AND OTHER SECTIONS
+========================================= */
+
+async function refreshPublishedSection(section){
+
+if(!normalSections.includes(section))return;
+
+const container=$("kulzzyPublished-"+section);
+
+if(!container)return;
+
+if(!db){
+throw new Error("Firebase connection is not available.");
+}
+
+// Remove the previous cached version.
+delete sectionCache[section];
+
+// Remove the previous loading reference so a fresh request can begin.
+delete sectionLoading[section];
+
+// Clear the old display while the new version loads.
+container.innerHTML="";
+
+// Fetch the latest published content from Firebase.
+await loadNormalSection(section);
+
+}
+
+
+/* =========================================
+   REFRESH THE CURRENT PAGE ONLY
+========================================= */
 
 async function refreshCurrentPage(){
 
@@ -2137,18 +2178,28 @@ const more=$("kulzzyMorePageContent");
 const home=$("kulzzyHomePageContent");
 const chat=$("kulzzy-chat");
 
+// MORE PAGE REFRESH
 if(more&&more.classList.contains("open")){
 
 refreshing=true;
+resetGesture();
+
 showIndicator("Refreshing More page...",0);
 
 try{
+
 morePagesLoaded=false;
+morePagesLoading=null;
+
 await loadMorePages(true);
+
 showIndicator("More pages refreshed!",0);
+
 }catch(error){
-console.error(error);
+
+console.error("More page refresh error:",error);
 showIndicator("More pages could not refresh.",0);
+
 }
 
 window.setTimeout(()=>{
@@ -2159,22 +2210,31 @@ hideIndicator();
 return;
 }
 
+// HOME REFRESH
+// Home uses the same fresh-fetch approach as the other sections.
 if(home&&home.classList.contains("open")){
-refreshHomeContent();
+
+await refreshHomeContent();
 return;
+
 }
 
+// COMMUNITY REFRESH
 if(chat&&chat.classList.contains("active")){
-refreshCommunityContent();
+
+await refreshCommunityContent();
 return;
+
 }
 
+// FIND THE CURRENTLY OPEN SECTION
 const activeSection=document.querySelector(".kulzzySection.active");
 
 if(!activeSection){
-refreshing=false;
+
 hideIndicator();
 return;
+
 }
 
 const section=activeSection.id.replace("kulzzy-","");
@@ -2196,21 +2256,15 @@ await loadKulzzyVoters(true);
 }else if(section==="more"){
 
 morePagesLoaded=false;
+morePagesLoading=null;
 
 await loadMorePages(true);
 
 }else if(normalSections.includes(section)){
 
-/*
-Refresh only the selected section.
-Wishes is fetched again from the Admin-published
-Firebase content at kulzzyContent/wishes.
-*/
-
-delete sectionCache[section];
-delete sectionLoading[section];
-
-await loadNormalSection(section);
+// WISHES, MARKET, REQUEST AND OTHER NORMAL SECTIONS
+// ALL USE THE SAME FRESH FIREBASE REFRESH PROCESS.
+await refreshPublishedSection(section);
 
 }
 
@@ -2236,7 +2290,9 @@ hideIndicator();
 }
 
 
-/* TOUCH GESTURES */
+/* =========================================
+   TOUCH GESTURES
+========================================= */
 
 document.addEventListener("touchstart",function(event){
 
