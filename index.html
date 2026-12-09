@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07152f">
-<title>Kulzzy Radio Navigation</title><style>
+<title>Kulzzy Radio Navigation</title>
+
+<style>
 :root{
 --kulzzy-safe-top:max(30px, env(safe-area-inset-top, 0px));
 }
@@ -245,63 +248,6 @@ touch-action:auto!important
 .kulzzyPublishedContent img{max-width:100%;height:auto}
 .kulzzyPublishedContent iframe{display:block;width:100%!important;max-width:100%!important;border:0}
 .kulzzyPublishedContent table{max-width:100%}
-
-/* WORLD CALLS WISHES PAGE */
-
-#kulzzyWorldCallsTop{
-width:100%;
-overflow:hidden;
-background:#07152f;
-padding:9px 0;
-border-bottom:1px solid rgba(255,215,0,.35);
-}
-
-.kulzzyPremiumLine{
-height:3px;
-width:65%;
-margin:5px 0;
-background:linear-gradient(
-90deg,
-transparent,
-#d4af37,
-#fff4bd,
-#ffffff,
-#d4af37,
-transparent
-);
-box-shadow:0 0 8px rgba(255,215,0,.65);
-position:relative;
-animation:kulzzyPremiumMove 3s linear infinite;
-}
-
-.kulzzyPremiumLine:nth-child(2){
-width:80%;
-height:2px;
-animation-duration:4s;
-animation-direction:reverse;
-}
-
-.kulzzyPremiumLine:nth-child(3){
-width:55%;
-height:3px;
-animation-duration:5s;
-}
-
-@keyframes kulzzyPremiumMove{
-from{transform:translateX(-110%)}
-to{transform:translateX(160%)}
-}
-
-#kulzzyWorldCallsFrame{
-display:block;
-width:100%;
-height:calc(100dvh - 110px);
-min-height:750px;
-border:0;
-margin:0;
-padding:0;
-background:#07152f;
-}
 
 /* COMMUNITY */
 
@@ -742,44 +688,68 @@ pointer-events:none
 @media(min-width:361px) and (max-width:600px){
 .kulzzyNavBtn{font-size:clamp(8px,2.5vw,12px)}
 }
-</style></head><body><nav id="kulzzyNav">
+</style>
+</head>
+
+<body>
+
+<nav id="kulzzyNav">
 <button type="button" class="kulzzyNavBtn active" data-section="home">Home</button>
 <button type="button" class="kulzzyNavBtn" data-section="voters">Voters</button>
 <button type="button" class="kulzzyNavBtn" data-section="wishes">Wishes</button>
 <button type="button" class="kulzzyNavBtn" data-section="market">Market</button>
 <button type="button" class="kulzzyNavBtn" data-section="chat">Support</button>
 <button type="button" class="kulzzyNavBtn" data-section="more">More</button>
-</nav><div id="kulzzyContent"><section id="kulzzy-home" class="kulzzySection">
+</nav>
+
+<div id="kulzzyContent">
+
+<section id="kulzzy-home" class="kulzzySection">
 <div id="kulzzyPublished-home" class="kulzzyPublishedContent"></div>
-</section><section id="kulzzy-request" class="kulzzySection">
+</section>
+
+<section id="kulzzy-request" class="kulzzySection">
 <div id="kulzzyPublished-request" class="kulzzyPublishedContent"></div>
-</section><section id="kulzzy-voters" class="kulzzySection">
+</section>
+
+<section id="kulzzy-voters" class="kulzzySection">
 <div id="kulzzyVotersHeading" style="padding:10px 12px;color:#ffd700;font-weight:bold;font-size:20px">Voters</div>
 <div id="kulzzyVotersGrid" class="kulzzyVotersGrid"></div>
 <div id="kulzzyVotersDetail" class="kulzzyVotersDetail" style="display:none"></div>
-</section><!-- WISHES NOW OPENS WORLD CALLS DIRECTLY --><section id="kulzzy-wishes" class="kulzzySection"><div id="kulzzyWorldCallsTop">
-<div class="kulzzyPremiumLine"></div>
-<div class="kulzzyPremiumLine"></div>
-<div class="kulzzyPremiumLine"></div>
-</div><iframe
-id="kulzzyWorldCallsFrame"
-src="https://join-live-with-number.donshangti2.workers.dev/"
-title="Kulzzy Radio World Calls"
-allow="camera; microphone; autoplay; fullscreen; payment"
-allowfullscreen
-loading="eager">
-</iframe></section><section id="kulzzy-market" class="kulzzySection">
+</section>
+
+<!-- WISHES CONTENT COMES ONLY FROM ADMIN -->
+<section id="kulzzy-wishes" class="kulzzySection">
+<div id="kulzzyPublished-wishes" class="kulzzyPublishedContent"></div>
+</section>
+
+<section id="kulzzy-market" class="kulzzySection">
 <div id="kulzzyPublished-market" class="kulzzyPublishedContent"></div>
-</section><section id="kulzzy-chat" class="kulzzySection"><div id="kulzzyCommunityRefreshBar">
+</section>
+
+<section id="kulzzy-chat" class="kulzzySection">
+<div id="kulzzyCommunityRefreshBar">
 <button type="button" id="kulzzyCommunityRefresh">
 <span>↻</span>
 <span>REFRESH COMMUNITY</span>
 </button>
-</div><div id="kulzzyPublished-chat" class="kulzzyPublishedContent"></div></section><section id="kulzzy-more" class="kulzzySection">
+</div>
+<div id="kulzzyPublished-chat" class="kulzzyPublishedContent"></div>
+</section>
+
+<section id="kulzzy-more" class="kulzzySection">
 <div id="kulzzyMorePagesMenu"></div>
-</section></div><div id="kulzzyHomePageContent"></div>
-<div id="kulzzyMorePageContent"></div><div id="kulzzyPullRefreshIndicator" role="status" aria-live="polite">↓ Pull down to refresh</div>
-<div id="kulzzyBackNotice" role="status" aria-live="polite"></div><script type="module">
+</section>
+
+</div>
+
+<div id="kulzzyHomePageContent"></div>
+<div id="kulzzyMorePageContent"></div>
+
+<div id="kulzzyPullRefreshIndicator" role="status" aria-live="polite">↓ Pull down to refresh</div>
+<div id="kulzzyBackNotice" role="status" aria-live="polite"></div>
+
+<script type="module">
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
@@ -1162,9 +1132,6 @@ return sectionLoading[section];
 
 /* =========================================
    COMMUNITY REFRESH
-   IMPORTANT:
-   Do not replace Community HTML or rerun its
-   scripts here. Doing so can reset login state.
 ========================================= */
 
 let communityRefreshing=false;
@@ -1193,14 +1160,6 @@ if(!db){
 throw new Error("Firebase connection is not available.");
 }
 
-/*
-Fetch the latest published Community record,
-but do not replace the live page DOM.
-
-This preserves active login forms, iframe state,
-chat sessions and other running Community features.
-*/
-
 const snapshot=await get(ref(db,"kulzzyContent/chat"));
 
 if(!snapshot.exists()){
@@ -1208,12 +1167,6 @@ if(!snapshot.exists()){
 showIndicatorIfAvailable("Community is currently unavailable.",0);
 
 }else{
-
-/*
-Notify Community content that a refresh was requested.
-An embedded Community app can listen for this event
-without having its page reloaded.
-*/
 
 window.dispatchEvent(
 new CustomEvent("kulzzy:community-refresh")
@@ -1928,19 +1881,13 @@ return;
 }
 
 /*
-Wishes now uses its direct World Calls iframe.
-There is no need to load Wishes from Firebase.
+WISHES IS NOW CONTROLLED ENTIRELY BY ADMIN.
+Fetch the latest published Wishes HTML from Firebase
+whenever the Wishes tab is opened.
 */
 
 if(section==="wishes"){
-
-const frame=$("kulzzyWorldCallsFrame");
-
-if(frame && !frame.getAttribute("src")){
-frame.src="https://join-live-with-number.donshangti2.workers.dev/";
-}
-
-return;
+delete sectionCache.wishes;
 }
 
 loadNormalSection(section);
@@ -2154,11 +2101,6 @@ const snapshot=await get(ref(db,"kulzzyContent/home"));
 homePageHTML=snapshot.exists()?getPageHTML(snapshot.val()):"";
 homePageLoaded=true;
 
-/*
-Only rebuild the Home overlay if Home is currently visible.
-Do not reload the navigation app.
-*/
-
 if($("kulzzyHomePageContent")?.classList.contains("open")){
 renderHomeOverlay();
 }
@@ -2257,25 +2199,12 @@ morePagesLoaded=false;
 
 await loadMorePages(true);
 
-}else if(section==="wishes"){
-
-/*
-Reload only the World Calls iframe.
-This fetches the latest deployed Cloudflare page.
-*/
-
-const frame=$("kulzzyWorldCallsFrame");
-
-if(frame){
-const currentURL="https://join-live-with-number.donshangti2.workers.dev/";
-frame.src=currentURL;
-}
-
 }else if(normalSections.includes(section)){
 
 /*
 Refresh only the selected section.
-Do not reload the parent navigation document.
+Wishes is fetched again from the Admin-published
+Firebase content at kulzzyContent/wishes.
 */
 
 delete sectionCache[section];
@@ -2436,5 +2365,6 @@ window.kulzzyHideRefreshIndicator();
 
 }
 
-</script></body>
+</script>
+</body>
 </html>
