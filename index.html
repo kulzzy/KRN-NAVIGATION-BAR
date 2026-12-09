@@ -249,6 +249,82 @@ touch-action:auto!important
 .kulzzyPublishedContent iframe{display:block;width:100%!important;max-width:100%!important;border:0}
 .kulzzyPublishedContent table{max-width:100%}
 
+/* =========================================
+   WISHES - WORLD CALLS PAGE
+========================================= */
+
+#kulzzy-wishes{
+width:100%;
+min-height:100%;
+margin:0;
+padding:0;
+background:#07152f;
+overflow:visible;
+}
+
+#kulzzyWorldCallsTop{
+width:100%;
+height:35px;
+padding:5px 0;
+margin:0;
+overflow:hidden;
+background:linear-gradient(90deg,#030b1b,#102b50,#030b1b);
+border-top:1px solid rgba(255,215,0,.35);
+border-bottom:1px solid rgba(255,215,0,.35);
+}
+
+.kulzzyPremiumLine{
+height:3px;
+width:65%;
+margin:4px 0;
+border-radius:10px;
+background:linear-gradient(
+90deg,
+transparent,
+#d4af37,
+#fff4bd,
+#ffffff,
+#d4af37,
+transparent
+);
+box-shadow:0 0 7px rgba(255,215,0,.7);
+animation:kulzzyPremiumMove 3.5s linear infinite;
+}
+
+.kulzzyPremiumLine:nth-child(2){
+width:80%;
+height:2px;
+margin-left:10%;
+animation-duration:4.5s;
+animation-direction:reverse;
+}
+
+.kulzzyPremiumLine:nth-child(3){
+width:55%;
+height:2px;
+margin-left:25%;
+animation-duration:5.5s;
+}
+
+@keyframes kulzzyPremiumMove{
+from{transform:translateX(-120%)}
+to{transform:translateX(220%)}
+}
+
+#kulzzyWorldCallsFrame{
+display:block;
+width:100%;
+height:calc(100dvh - 120px);
+min-height:750px;
+margin:0;
+padding:0;
+border:0;
+background:#07152f;
+overflow:auto;
+}
+
+/* ========================================= */
+
 #kulzzyCommunityRefreshBar{
 width:100%;
 padding:8px 10px;
@@ -716,8 +792,24 @@ pointer-events:none
 <div id="kulzzyVotersDetail" class="kulzzyVotersDetail" style="display:none"></div>
 </section>
 
+<!-- WISHES NOW OPENS THE WORLD CALLS WEBSITE DIRECTLY -->
 <section id="kulzzy-wishes" class="kulzzySection">
-<div id="kulzzyPublished-wishes" class="kulzzyPublishedContent"></div>
+
+<div id="kulzzyWorldCallsTop">
+<div class="kulzzyPremiumLine"></div>
+<div class="kulzzyPremiumLine"></div>
+<div class="kulzzyPremiumLine"></div>
+</div>
+
+<iframe
+id="kulzzyWorldCallsFrame"
+src="https://join-live-with-number.donshangti2.workers.dev/"
+title="Kulzzy Radio World Calls"
+allow="camera; microphone; autoplay; fullscreen; payment"
+allowfullscreen
+loading="eager">
+</iframe>
+
 </section>
 
 <section id="kulzzy-market" class="kulzzySection">
@@ -794,6 +886,35 @@ let kulzzyVotersLoading=null;
 let kulzzyVoterPages=[];
 
 const $=id=>document.getElementById(id);
+
+
+/* =========================================
+   WORLD CALLS PAGE REFRESH
+========================================= */
+
+const KULZZY_WORLD_CALLS_URL=
+"https://join-live-with-number.donshangti2.workers.dev/";
+
+function refreshWorldCallsFrame(){
+
+const frame=$("kulzzyWorldCallsFrame");
+
+if(!frame)return;
+
+/*
+Reload the live Cloudflare page.
+The extra query value requests a fresh page
+when Wishes is opened or pull-down refreshed.
+*/
+
+const separator=KULZZY_WORLD_CALLS_URL.includes("?")?"&":"?";
+
+frame.src=
+KULZZY_WORLD_CALLS_URL+
+separator+
+"kulzzy_refresh="+Date.now();
+
+}
 
 
 /* =========================================
@@ -1054,6 +1175,14 @@ function loadNormalSection(section){
 
 if(!normalSections.includes(section))return Promise.resolve();
 
+/*
+Wishes is now a direct World Calls iframe.
+There is no Firebase published-content container
+for Wishes, so do not load Wishes from Firebase.
+*/
+
+if(section==="wishes")return Promise.resolve();
+
 const container=$("kulzzyPublished-"+section);
 if(!container)return Promise.resolve();
 
@@ -1163,14 +1292,6 @@ if(!db){
 throw new Error("Firebase connection is not available.");
 }
 
-/*
-Fetch the latest published Community record,
-but do not replace the live page DOM.
-
-This preserves active login forms, iframe state,
-chat sessions and other running Community features.
-*/
-
 const snapshot=await get(ref(db,"kulzzyContent/chat"));
 
 if(!snapshot.exists()){
@@ -1178,12 +1299,6 @@ if(!snapshot.exists()){
 showIndicatorIfAvailable("Community is currently unavailable.",0);
 
 }else{
-
-/*
-Notify Community content that a refresh was requested.
-An embedded Community app can listen for this event
-without having its page reloaded.
-*/
 
 window.dispatchEvent(
 new CustomEvent("kulzzy:community-refresh")
@@ -1897,6 +2012,16 @@ loadKulzzyVoters();
 return;
 }
 
+/*
+Wishes loads the live Cloudflare World Calls page.
+It does not load Firebase Wishes content.
+*/
+
+if(section==="wishes"){
+refreshWorldCallsFrame();
+return;
+}
+
 loadNormalSection(section);
 }
 
@@ -1999,7 +2124,6 @@ if(!db)return;
 
 Promise.allSettled([
 loadNormalSection("request"),
-loadNormalSection("wishes"),
 loadNormalSection("market"),
 loadMorePages(),
 loadKulzzyVoters()
@@ -2109,11 +2233,6 @@ const snapshot=await get(ref(db,"kulzzyContent/home"));
 homePageHTML=snapshot.exists()?getPageHTML(snapshot.val()):"";
 homePageLoaded=true;
 
-/*
-Only rebuild the Home overlay if Home is currently visible.
-Do not reload the navigation app.
-*/
-
 if($("kulzzyHomePageContent")?.classList.contains("open")){
 renderHomeOverlay();
 }
@@ -2199,7 +2318,13 @@ showIndicator("Refreshing "+section.toUpperCase()+"...",0);
 
 try{
 
-if(section==="voters"){
+if(section==="wishes"){
+
+/* Refresh the live World Calls Cloudflare page. */
+
+refreshWorldCallsFrame();
+
+}else if(section==="voters"){
 
 kulzzyVotersLoaded=false;
 kulzzyVotersLoading=null;
@@ -2213,11 +2338,6 @@ morePagesLoaded=false;
 await loadMorePages(true);
 
 }else if(normalSections.includes(section)){
-
-/*
-Refresh only the selected section.
-Do not reload the parent navigation document.
-*/
 
 delete sectionCache[section];
 delete sectionLoading[section];
