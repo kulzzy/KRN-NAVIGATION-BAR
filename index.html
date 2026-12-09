@@ -1060,6 +1060,7 @@ sectionCache[section]=container.innerHTML;
 
 /* =========================================
    FIREBASE REAL-TIME PUBLISHED CONTENT
+   ADMIN PUBLISHES TO kulzzyContent/SECTION
 ========================================= */
 
 function loadNormalSection(section){
@@ -1085,13 +1086,13 @@ container,
 return Promise.resolve();
 }
 
-/* DO NOT CREATE DUPLICATE LIVE LISTENERS */
+/* KEEP ONE REAL-TIME LISTENER PER SECTION */
 
 if(sectionListeners[section]){
 return Promise.resolve();
 }
 
-/* CONNECT TO THE ADMIN PUBLISHED PAGE */
+/* READ THE SAME DATABASE PATH USED BY ADMIN */
 
 const pageRef=ref(db,"kulzzyContent/"+section);
 
@@ -1106,10 +1107,9 @@ pageRef,
 snapshot=>{
 
 const page=snapshot.exists()?snapshot.val():null;
-
 const html=page?getPageHTML(page):"";
 
-/* DISPLAY THE LATEST PUBLISHED CONTENT */
+/* DISPLAY THE LATEST CONTENT PUBLISHED BY ADMIN */
 
 displayNormalContent(section,html);
 
@@ -1119,7 +1119,20 @@ showPageStatus(
 container,
 "No published content was found for this page. Please check that the page has been published in the Admin panel.",
 ()=>{
+
+/* DISCONNECT THE OLD LISTENER BEFORE RETRYING */
+
+if(sectionListeners[section]){
+sectionListeners[section]();
+delete sectionListeners[section];
+}
+
 delete sectionCache[section];
+
+/* CONNECT TO FIREBASE AGAIN */
+
+loadNormalSection(section);
+
 }
 );
 
@@ -1146,9 +1159,19 @@ section,
 error
 );
 
+/* REMOVE FAILED LISTENER SO RETRY CAN RECONNECT */
+
+if(sectionListeners[section]){
+sectionListeners[section]();
+delete sectionListeners[section];
+}
+
 showPageStatus(
 container,
-"Unable to retrieve published content. Check your internet connection and Firebase database permissions."
+"Unable to retrieve published content. Check your internet connection and Firebase database permissions.",
+()=>{
+loadNormalSection(section);
+}
 );
 
 if(firstLoad){
@@ -2208,7 +2231,10 @@ if(!html.trim()){
 
 showPageStatus(
 container,
-"No published content is currently available."
+"No published content is currently available.",
+()=>{
+loadNormalSection(section);
+}
 );
 
 }else{
