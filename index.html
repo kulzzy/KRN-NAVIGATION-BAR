@@ -752,10 +752,16 @@ pointer-events:none
 <script type="module">
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import {getDatabase,ref,get} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+import {
+getDatabase,
+ref,
+get,
+onValue
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyAgDCVkaem08exFEEL-0GPNKz_6Ziuchmw",
+apiKey:"AIzaSyAgDCVkaem08exFEEL0-gPNKz_6Ziuchmw",
 authDomain:"kulzzy-radio-navigation.firebaseapp.com",
 databaseURL:"https://kulzzy-radio-navigation-default-rtdb.europe-west1.firebasedatabase.app",
 projectId:"kulzzy-radio-navigation",
@@ -779,6 +785,7 @@ const normalSections=["home","request","wishes","market","chat","voters"];
 
 const sectionCache=Object.create(null);
 const sectionLoading=Object.create(null);
+const sectionListeners=Object.create(null);
 
 let morePagesLoaded=false;
 let morePagesLoading=null;
@@ -1050,49 +1057,59 @@ enablePublishedTouch(container);
 sectionCache[section]=container.innerHTML;
 }
 
+
+/* =========================================
+   FIREBASE REAL-TIME PUBLISHED CONTENT
+========================================= */
+
 function loadNormalSection(section){
 
-if(!normalSections.includes(section))return Promise.resolve();
+if(!normalSections.includes(section)){
+return Promise.resolve();
+}
 
 const container=$("kulzzyPublished-"+section);
-if(!container)return Promise.resolve();
+
+if(!container){
+return Promise.resolve();
+}
 
 if(!db){
+
 showPageStatus(
 container,
 "The Firebase connection did not start. Check your connection and reload this page.",
 ()=>loadNormalSection(section)
 );
-return Promise.resolve();
-}
-
-if(Object.prototype.hasOwnProperty.call(sectionCache,section)){
-
-if(container.innerHTML===""&&sectionCache[section]){
-container.innerHTML=sectionCache[section];
-enablePublishedTouch(container);
-
-}else if(!sectionCache[section]&&container.innerHTML===""){
-
-showPageStatus(
-container,
-"No published content was found for this section. Check that the page has been published in the admin panel.",
-()=>{
-delete sectionCache[section];
-loadNormalSection(section);
-}
-);
-
-}
 
 return Promise.resolve();
 }
 
-if(sectionLoading[section])return sectionLoading[section];
+/* DO NOT CREATE DUPLICATE LIVE LISTENERS */
 
-sectionLoading[section]=get(ref(db,"kulzzyContent/"+section)).then(snapshot=>{
+if(sectionListeners[section]){
+return Promise.resolve();
+}
 
-const html=snapshot.exists()?getPageHTML(snapshot.val()):"";
+/* CONNECT TO THE ADMIN PUBLISHED PAGE */
+
+const pageRef=ref(db,"kulzzyContent/"+section);
+
+let firstLoad=true;
+
+return new Promise(resolve=>{
+
+const unsubscribe=onValue(
+
+pageRef,
+
+snapshot=>{
+
+const page=snapshot.exists()?snapshot.val():null;
+
+const html=page?getPageHTML(page):"";
+
+/* DISPLAY THE LATEST PUBLISHED CONTENT */
 
 displayNormalContent(section,html);
 
@@ -1100,33 +1117,55 @@ if(!html.trim()){
 
 showPageStatus(
 container,
-"No published content was found for this section. Check the published page and its Firebase path.",
+"No published content was found for this page. Please check that the page has been published in the Admin panel.",
 ()=>{
 delete sectionCache[section];
-loadNormalSection(section);
 }
 );
 
+}else{
+
+enablePublishedTouch(container);
+
 }
 
-}).catch(error=>{
+/* COMPLETE INITIAL CONNECTION */
 
-console.error("Could not load section:",section,error);
+if(firstLoad){
+firstLoad=false;
+resolve();
+}
+
+},
+
+error=>{
+
+console.error(
+"Firebase live content error:",
+section,
+error
+);
 
 showPageStatus(
 container,
-"This page could not load from Firebase. Check your internet connection or database permissions, then try again.",
-()=>{
-delete sectionCache[section];
-loadNormalSection(section);
-}
+"Unable to retrieve published content. Check your internet connection and Firebase database permissions."
 );
 
-}).finally(()=>{
-delete sectionLoading[section];
+if(firstLoad){
+firstLoad=false;
+resolve();
+}
+
+}
+
+);
+
+/* SAVE THE LISTENER SO IT IS NOT CREATED TWICE */
+
+sectionListeners[section]=unsubscribe;
+
 });
 
-return sectionLoading[section];
 }
 
 
@@ -1882,12 +1921,8 @@ return;
 
 /*
 WISHES IS CONTROLLED ENTIRELY BY ADMIN.
-Its published content is loaded from Firebase.
+Its content is received through Firebase real-time listening.
 */
-
-if(section==="wishes"){
-delete sectionCache.wishes;
-}
 
 loadNormalSection(section);
 }
@@ -2097,18 +2132,15 @@ return;
 
 try{
 
-// Fetch a fresh copy of the Home content from Firebase.
 const snapshot=await get(ref(db,"kulzzyContent/home"));
 
 const freshHTML=snapshot.exists()
 ?getPageHTML(snapshot.val())
 :"";
 
-// Replace the old cached Home content.
 homePageHTML=freshHTML;
 homePageLoaded=true;
 
-// Display the newly fetched content if Home is still open.
 if($("kulzzyHomePageContent")?.classList.contains("open")){
 renderHomeOverlay();
 }
@@ -2151,17 +2183,51 @@ if(!db){
 throw new Error("Firebase connection is not available.");
 }
 
-// Remove the previous cached version.
-delete sectionCache[section];
+showIndicator(
+"Checking latest "+section.toUpperCase()+" content...",
+0
+);
 
-// Remove the previous loading reference so a fresh request can begin.
-delete sectionLoading[section];
+try{
 
-// Clear the old display while the new version loads.
-container.innerHTML="";
+/* FETCH A FRESH COPY DIRECTLY FROM FIREBASE */
 
-// Fetch the latest published content from Firebase.
-await loadNormalSection(section);
+const snapshot=await get(
+ref(db,"kulzzyContent/"+section)
+);
+
+const page=snapshot.exists()?snapshot.val():null;
+
+const html=page?getPageHTML(page):"";
+
+/* REPLACE THE DISPLAYED CONTENT */
+
+displayNormalContent(section,html);
+
+if(!html.trim()){
+
+showPageStatus(
+container,
+"No published content is currently available."
+);
+
+}else{
+
+enablePublishedTouch(container);
+
+}
+
+}catch(error){
+
+console.error(
+"Published content refresh failed:",
+section,
+error
+);
+
+throw error;
+
+}
 
 }
 
@@ -2211,7 +2277,6 @@ return;
 }
 
 // HOME REFRESH
-// Home uses the same fresh-fetch approach as the other sections.
 if(home&&home.classList.contains("open")){
 
 await refreshHomeContent();
@@ -2262,8 +2327,6 @@ await loadMorePages(true);
 
 }else if(normalSections.includes(section)){
 
-// WISHES, MARKET, REQUEST AND OTHER NORMAL SECTIONS
-// ALL USE THE SAME FRESH FIREBASE REFRESH PROCESS.
 await refreshPublishedSection(section);
 
 }
