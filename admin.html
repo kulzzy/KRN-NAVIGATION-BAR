@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07152f">
-<title>Kulzzy Radio Page Admin</title>
-
-<style>
+<title>Kulzzy Radio Page Admin</title><style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#07152f;color:white}
 body{padding:15px}
@@ -40,67 +37,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .publishRow input{width:20px;height:20px}
 .moreList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .moreItem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:10px;background:#07152f;border:1px solid rgba(255,215,0,.25)}
-.moreItemTitle{flex:1;font-weight:bold;font-size:13px}
+.moreItemTitle{flex:1;font-weight:bold;font-size:13px;overflow-wrap:anywhere}
 .moreItemButtons{display:flex;gap:6px}
 .smallButton{padding:8px 10px;font-size:11px}
 .divider{height:1px;background:rgba(255,215,0,.18);margin:20px 0}
 .help{color:#bfc8d8;font-size:12px;line-height:1.6}
 code{color:#ffd700}
-
-#firebaseLogin{
-position:fixed;
-inset:0;
-z-index:999999;
-background:#07152f;
-display:flex;
-align-items:center;
-justify-content:center;
-padding:20px;
-overflow-y:auto;
-}
-.firebaseLoginCard{
-width:100%;
-max-width:390px;
-background:#0b1d3d;
-border:1px solid #ffd700;
-border-radius:16px;
-padding:24px;
-box-shadow:0 8px 30px rgba(0,0,0,.4);
-}
-.firebaseLoginCard h2{
-color:#ffd700;
-text-align:center;
-margin-top:0;
-}
-.firebaseLoginCard p{
-font-size:13px;
-line-height:1.6;
-color:#ddd;
-}
-.firebaseLoginCard input{
-width:100%;
-height:46px;
-padding:12px;
-margin:8px 0 17px;
-background:#061329;
-color:white;
-border:1px solid rgba(255,215,0,.5);
-border-radius:8px;
-}
-.firebaseLoginCard button{
-width:100%;
-padding:14px;
-background:#ffd700;
-color:#07152f;
-border:0;
-border-radius:8px;
-font-weight:bold;
-}
-#firebaseLoginMessage{
-color:#ffd0d2;
-overflow-wrap:anywhere;
-}
-
+#firebaseLogin{position:fixed;inset:0;z-index:999999;background:#07152f;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.firebaseLoginCard{width:100%;max-width:390px;background:#0b1d3d;border:1px solid #ffd700;border-radius:16px;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.firebaseLoginCard h2{color:#ffd700;text-align:center;margin-top:0}
+.firebaseLoginCard p{font-size:13px;line-height:1.6;color:#ddd}
+.firebaseLoginCard input{width:100%;height:46px;padding:12px;margin:8px 0 17px;background:#061329;color:white;border:1px solid rgba(255,215,0,.5);border-radius:8px}
+.firebaseLoginCard button{width:100%;padding:14px;background:#ffd700;color:#07152f;border:0;border-radius:8px;font-weight:bold}
+#firebaseLoginMessage{color:#ffd0d2;overflow-wrap:anywhere}
+.sectionStatus{font-size:12px;color:#bfc8d8;margin-top:8px}
 @media(max-width:600px){
 body{padding:8px}
 .kulzzyHeader h1{font-size:20px}
@@ -110,58 +60,23 @@ body{padding:8px}
 .moreItemButtons button{flex:1}
 .firebaseLoginCard{padding:20px}
 }
-</style>
-</head>
-
-<body>
-
-<!-- FIREBASE ADMIN SIGN-IN -->
-<div id="firebaseLogin">
+</style></head><body><div id="firebaseLogin">
   <div class="firebaseLoginCard">
     <h2>KULZZY RADIO ADMIN</h2>
-
-    <p style="text-align:center">
-      Sign in to manage pages and voting competitions.
-    </p>
-
+    <p style="text-align:center">Sign in to manage pages and voting competitions.</p>
     <form id="firebaseLoginForm">
       <label for="firebaseEmail">ADMIN EMAIL</label>
-      <input
-        id="firebaseEmail"
-        type="email"
-        value="dstnewz.ng@gmail.com"
-        autocomplete="username"
-        required
-      >
-
+      <input id="firebaseEmail" type="email" value="dstnewz.ng@gmail.com" autocomplete="username" required>
       <label for="firebasePassword">FIREBASE PASSWORD</label>
-      <input
-        id="firebasePassword"
-        type="password"
-        placeholder="Enter your Firebase password"
-        autocomplete="current-password"
-        required
-      >
-
-      <button id="firebaseLoginButton" type="submit">
-        SIGN IN
-      </button>
+      <input id="firebasePassword" type="password" placeholder="Enter your Firebase password" autocomplete="current-password" required>
+      <button id="firebaseLoginButton" type="submit">SIGN IN</button>
     </form>
-
     <p id="firebaseLoginMessage" role="status"></p>
   </div>
-</div>
-
-<div class="kulzzyAdmin">
-
-<div class="kulzzyHeader">
+</div><div class="kulzzyAdmin"><div class="kulzzyHeader">
 <h1>KULZZY RADIO PAGE ADMIN</h1>
 <p>Publish and manage Home, Events, Wishes, Market, Support, More and Voters competitions.</p>
-</div>
-
-<div id="status"></div>
-
-<div class="kulzzyCard">
+</div><div id="status"></div><div class="kulzzyCard">
 <label>SELECT PAGE</label>
 <div class="pageGrid">
 <button type="button" class="pageButton active" data-page="home">HOME</button>
@@ -170,122 +85,120 @@ body{padding:8px}
 <button type="button" class="pageButton" data-page="market">MARKET</button>
 <button type="button" class="pageButton" data-page="chat">SUPPORT</button>
 </div>
-</div>
-
-<div class="kulzzyCard">
+</div><div class="kulzzyCard">
 <div class="field">
 <label for="pageTitle">PAGE TITLE</label>
 <input id="pageTitle" type="text" placeholder="Enter page title">
 </div>
-
 <div class="field">
 <label for="pageContent">PAGE HTML / CONTENT</label>
 <textarea id="pageContent" placeholder="Enter the HTML or content you want displayed on this page"></textarea>
 </div>
-
 <div class="publishRow">
 <input id="published" type="checkbox" checked>
 <label for="published" style="margin:0">Publish this page</label>
 </div>
-
 <div class="buttons">
 <button type="button" class="primary" id="savePage">PUBLISH PAGE</button>
 <button type="button" class="secondary" id="clearPage">CLEAR</button>
 </div>
+</div><!-- NEW MULTIPLE WISHES SECTIONS MANAGER --><div class="kulzzyCard" id="wishesSectionsAdminCard">
+<h2 style="color:#ffd700;margin-top:0">🎉 MULTIPLE WISHES SECTIONS</h2>
+<p class="help">
+Create separate sections for Wishes. Give each section its own title and HTML content.
+You can edit, delete, publish or unpublish each section independently.
+These sections are separate from your existing main Wishes page.
+</p>
+<div class="divider"></div><div class="field">
+<label for="wishesSectionTitle">SECTION TITLE</label>
+<input id="wishesSectionTitle" type="text" placeholder="Example: Birthday Wishes">
+</div><div class="field">
+<label for="wishesSectionContent">SECTION HTML / CONTENT</label>
+<textarea id="wishesSectionContent" placeholder="Paste the complete HTML or content for this Wishes section"></textarea>
+</div><div class="field">
+<label for="wishesSectionOrder">DISPLAY ORDER</label>
+<input id="wishesSectionOrder" type="number" value="0" min="0">
+</div><div class="publishRow">
+<input id="wishesSectionPublished" type="checkbox" checked>
+<label for="wishesSectionPublished" style="margin:0">Publish this Wishes section</label>
+</div><div class="buttons">
+<button type="button" class="primary" id="saveWishesSection">PUBLISH WISHES SECTION</button>
+<button type="button" class="secondary" id="clearWishesSection">NEW SECTION</button>
+</div><div class="divider"></div>
+<h3 style="color:#ffd700">EXISTING WISHES SECTIONS</h3>
+<div id="wishesSectionsList" class="moreList">
+<div class="help">Sign in to load Wishes sections.</div>
 </div>
-
-<div class="kulzzyCard">
+<p class="help">New sections are saved separately under <code>kulzzyWishesSections</code>. Your existing <code>kulzzyContent/wishes</code> page is not overwritten.</p>
+</div><div class="kulzzyCard">
 <h2 style="color:#ffd700;margin-top:0">MORE PAGES</h2>
 <p class="help">Create additional pages that will appear inside the <strong>More</strong> section of your navigation.</p>
 <div class="divider"></div>
-
 <div class="field">
 <label for="moreTitle">MORE PAGE TITLE</label>
 <input id="moreTitle" type="text" placeholder="Example: About Us">
 </div>
-
 <div class="field">
 <label for="moreContent">MORE PAGE HTML / CONTENT</label>
 <textarea id="moreContent" placeholder="Enter the content for this More page"></textarea>
 </div>
-
 <div class="field">
 <label for="moreOrder">DISPLAY ORDER</label>
 <input id="moreOrder" type="number" value="0" min="0">
 </div>
-
 <div class="publishRow">
 <input id="morePublished" type="checkbox" checked>
 <label for="morePublished" style="margin:0">Publish this More page</label>
 </div>
-
 <div class="buttons">
 <button type="button" class="primary" id="saveMore">PUBLISH MORE PAGE</button>
 <button type="button" class="secondary" id="clearMore">NEW MORE PAGE</button>
 </div>
-
 <div class="divider"></div>
 <h3 style="color:#ffd700">EXISTING MORE PAGES</h3>
 <div id="moreList" class="moreList"></div>
-</div>
-
-<div class="kulzzyCard" id="votersAdminCard">
+</div><div class="kulzzyCard" id="votersAdminCard">
 <h2 style="color:#ffd700;margin-top:0">🗳️ VOTERS COMPETITION PAGES</h2>
 <p class="help">Add a voting page card with its picture. Use a public voting-page URL to open an existing competition, or paste the competition HTML below. Published items appear under the VOTERS button on the public navigation.</p>
-<div class="divider"></div>
-
-<div class="field">
+<div class="divider"></div><div class="field">
 <label for="voterTitle">COMPETITION TITLE</label>
 <input id="voterTitle" type="text" placeholder="Example: Business Champion 2026">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="voterImageFile">UPLOAD COMPETITION PICTURE FROM YOUR DEVICE</label>
 <input id="voterImageFile" type="file" accept="image/*" style="width:100%;padding:12px;background:#fff;color:#111;border-radius:8px;border:1px solid #d7d7d7">
 <p class="help" style="margin:7px 0 0">Choose a picture from your phone gallery or take a picture with your camera. You do not need to paste a picture link.</p>
-
 <div id="voterImagePreviewWrap" style="display:none;margin-top:12px">
 <img id="voterImagePreview" alt="Competition picture preview" style="display:block;width:100%;max-width:320px;max-height:240px;object-fit:contain;border:1px solid #ffd700;border-radius:10px;background:#fff;padding:4px">
 <button type="button" class="secondary" id="removeVoterImage" style="margin-top:8px">CLEAR PICTURE SELECTION</button>
 </div>
-
 <div id="voterCurrentImageNote" class="help" style="margin-top:8px"></div>
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="voterUrl">VOTING PAGE URL (OPTIONAL)</label>
 <input id="voterUrl" type="url" placeholder="https://your-voting-page.example/">
 </div>
-
 <div class="field">
 <label for="voterContent">PAGE HTML / CONTENT (OPTIONAL IF URL IS PROVIDED)</label>
 <textarea id="voterContent" placeholder="Paste competition HTML here if you are not using a page URL"></textarea>
 </div>
-
 <div class="field">
 <label for="voterOrder">DISPLAY ORDER</label>
 <input id="voterOrder" type="number" value="0" min="0">
 </div>
-
 <div class="publishRow">
 <input id="voterPublished" type="checkbox" checked>
 <label for="voterPublished" style="margin:0">Publish this voting competition</label>
 </div>
-
 <div class="buttons">
 <button type="button" class="primary" id="saveVoter">PUBLISH VOTING PAGE</button>
 <button type="button" class="secondary" id="clearVoter">NEW VOTING PAGE</button>
 </div>
-
 <div class="divider"></div>
 <h3 style="color:#ffd700">EXISTING VOTING PAGES</h3>
 <div id="voterList" class="moreList"><div class="help">Sign in to load voting pages.</div></div>
 <p class="help">Firebase database path: <code>kulzzyVotersPages</code></p>
-</div>
-
-<div class="kulzzyCard">
+</div><div class="kulzzyCard">
 <h3 style="color:#ffd700">DATABASE STRUCTURE</h3>
-<p class="help">Normal pages are saved to:</p>
+<p class="help">Normal pages:</p>
 <p class="help">
 <code>kulzzyContent/home</code><br>
 <code>kulzzyContent/request</code><br>
@@ -293,13 +206,11 @@ body{padding:8px}
 <code>kulzzyContent/market</code><br>
 <code>kulzzyContent/chat</code>
 </p>
-<p class="help">More pages are saved to:</p>
+<p class="help">Separate Wishes sections:</p>
+<p class="help"><code>kulzzyWishesSections</code></p>
+<p class="help">More pages:</p>
 <p class="help"><code>kulzzyMorePages</code></p>
-</div>
-
-</div>
-
-<script type="module">
+</div></div><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
 
 import {
@@ -347,6 +258,7 @@ const loginMessage = document.getElementById("firebaseLoginMessage");
 let currentPage = "home";
 let currentMoreId = null;
 let currentVoterId = null;
+let currentWishesSectionId = null;
 
 const normalPageCache = new Map();
 
@@ -359,6 +271,12 @@ const moreContent = document.getElementById("moreContent");
 const moreOrder = document.getElementById("moreOrder");
 const morePublished = document.getElementById("morePublished");
 const moreList = document.getElementById("moreList");
+
+const wishesSectionTitle = document.getElementById("wishesSectionTitle");
+const wishesSectionContent = document.getElementById("wishesSectionContent");
+const wishesSectionOrder = document.getElementById("wishesSectionOrder");
+const wishesSectionPublished = document.getElementById("wishesSectionPublished");
+const wishesSectionsList = document.getElementById("wishesSectionsList");
 
 const voterTitle = document.getElementById("voterTitle");
 const voterImageFile = document.getElementById("voterImageFile");
@@ -376,57 +294,43 @@ let currentVoterImageUrl = "";
 let selectedVoterImageDataUrl = "";
 let removeCurrentVoterImage = false;
 
-/* STATUS MESSAGE */
 function showStatus(message, type = "info") {
   const status = document.getElementById("status");
-
   status.className = "show " + type;
   status.textContent = message;
-
   clearTimeout(showStatus.timer);
-
   showStatus.timer = setTimeout(() => {
     status.className = "";
     status.textContent = "";
   }, 10000);
 }
 
-/* INITIALIZE FIREBASE */
 try {
   app = initializeApp(firebaseConfig);
   db = getDatabase(app);
   auth = getAuth(app);
 } catch (error) {
   console.error("Firebase initialization error:", error);
-
-  loginMessage.textContent =
-    "Firebase could not be initialized: " + error.message;
+  loginMessage.textContent = "Firebase could not be initialized: " + error.message;
 }
 
-/* REQUIRE THE CORRECT FIREBASE ACCOUNT */
 if (auth && db) {
   onAuthStateChanged(auth, async (user) => {
-    if (
-      user &&
-      user.email &&
-      user.email.toLowerCase() === ADMIN_EMAIL
-    ) {
+    if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL) {
       firebaseAuthenticated = true;
       loginScreen.style.display = "none";
       loginMessage.textContent = "";
 
       if (!initialDataLoaded) {
         initialDataLoaded = true;
-
         await loadNormalPage("home");
         await loadMorePages();
         await loadVoterPages();
+        await loadWishesSections();
       }
-
     } else {
       firebaseAuthenticated = false;
       initialDataLoaded = false;
-
       loginScreen.style.display = "flex";
 
       if (user) {
@@ -435,21 +339,17 @@ if (auth && db) {
         } catch (error) {
           console.error("Could not sign out unauthorized user:", error);
         }
-
-        loginMessage.textContent =
-          "This Firebase account is not authorized to manage these pages.";
+        loginMessage.textContent = "This Firebase account is not authorized to manage these pages.";
       }
     }
   });
 }
 
-/* ADMIN SIGN-IN */
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (!auth) {
-    loginMessage.textContent =
-      "Firebase Authentication is unavailable. Check your Firebase configuration.";
+    loginMessage.textContent = "Firebase Authentication is unavailable. Check your Firebase configuration.";
     return;
   }
 
@@ -457,8 +357,7 @@ loginForm.addEventListener("submit", async (event) => {
   const password = loginPassword.value;
 
   if (email !== ADMIN_EMAIL) {
-    loginMessage.textContent =
-      "Only " + ADMIN_EMAIL + " can access this admin page.";
+    loginMessage.textContent = "Only " + ADMIN_EMAIL + " can access this admin page.";
     return;
   }
 
@@ -472,56 +371,34 @@ loginForm.addEventListener("submit", async (event) => {
   loginMessage.textContent = "";
 
   try {
-    const result = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    const result = await signInWithEmailAndPassword(auth, email, password);
 
-    if (
-      !result.user.email ||
-      result.user.email.toLowerCase() !== ADMIN_EMAIL
-    ) {
+    if (!result.user.email || result.user.email.toLowerCase() !== ADMIN_EMAIL) {
       await signOut(auth);
-
-      throw new Error(
-        "This account is not authorized to manage Kulzzy Radio pages."
-      );
+      throw new Error("This account is not authorized to manage Kulzzy Radio pages.");
     }
 
     loginPassword.value = "";
     loginMessage.textContent = "Sign-in successful.";
-
   } catch (error) {
     console.error("Firebase sign-in error:", error);
 
     const messages = {
-      "auth/invalid-credential":
-        "Incorrect email or password. Check your Firebase Authentication account.",
-      "auth/invalid-email":
-        "The email address is invalid.",
-      "auth/user-disabled":
-        "This Firebase account has been disabled.",
-      "auth/too-many-requests":
-        "Too many sign-in attempts. Please wait before trying again.",
-      "auth/network-request-failed":
-        "Network error. Check your internet connection and try again.",
-      "auth/operation-not-allowed":
-        "Email/Password sign-in is not enabled in Firebase Authentication."
+      "auth/invalid-credential": "Incorrect email or password. Check your Firebase Authentication account.",
+      "auth/invalid-email": "The email address is invalid.",
+      "auth/user-disabled": "This Firebase account has been disabled.",
+      "auth/too-many-requests": "Too many sign-in attempts. Please wait before trying again.",
+      "auth/network-request-failed": "Network error. Check your internet connection and try again.",
+      "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase Authentication."
     };
 
-    loginMessage.textContent =
-      messages[error.code] ||
-      error.message ||
-      "Sign-in failed. Please try again.";
-
+    loginMessage.textContent = messages[error.code] || error.message || "Sign-in failed. Please try again.";
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "SIGN IN";
   }
 });
 
-/* CHECK AUTHORIZATION BEFORE DATABASE OPERATIONS */
 function requireAdmin() {
   if (!firebaseAuthenticated || !auth || !auth.currentUser) {
     showStatus("Please sign in with the authorized Firebase admin account first.", "error");
@@ -539,33 +416,25 @@ function requireAdmin() {
   return true;
 }
 
-/* NORMAL PAGE BUTTONS */
 document.querySelectorAll(".pageButton").forEach((button) => {
   button.addEventListener("click", () => {
     if (!requireAdmin()) return;
 
-    document.querySelectorAll(".pageButton").forEach((item) => {
-      item.classList.remove("active");
-    });
-
+    document.querySelectorAll(".pageButton").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
     currentPage = button.dataset.page;
-
     loadNormalPage(currentPage);
   });
 });
 
-/* LOAD NORMAL PAGE */
 async function loadNormalPage(page) {
   if (!requireAdmin()) return;
 
   if (normalPageCache.has(page)) {
     const cached = normalPageCache.get(page);
-
     pageTitle.value = cached.title;
     pageContent.value = cached.html;
     published.checked = cached.published;
-
     return;
   }
 
@@ -575,33 +444,24 @@ async function loadNormalPage(page) {
     const snapshot = await get(ref(db, "kulzzyContent/" + page));
 
     if (!snapshot.exists()) {
-      const emptyPage = {
-        title: capitalize(page),
-        html: "",
-        published: true
-      };
-
+      const emptyPage = {title:capitalize(page),html:"",published:true};
       normalPageCache.set(page, emptyPage);
-
       pageTitle.value = emptyPage.title;
       pageContent.value = emptyPage.html;
       published.checked = emptyPage.published;
-
       return;
     }
 
     const data = snapshot.val();
-
     pageTitle.value = data.title || data.name || capitalize(page);
     pageContent.value = getHTML(data);
     published.checked = data.published !== false;
 
     normalPageCache.set(page, {
-      title: pageTitle.value,
-      html: pageContent.value,
-      published: published.checked
+      title:pageTitle.value,
+      html:pageContent.value,
+      published:published.checked
     });
-
   } catch (error) {
     console.error(error);
     showStatus("Could not read " + page + ": " + error.message, "error");
@@ -611,16 +471,7 @@ async function loadNormalPage(page) {
 function getHTML(data) {
   if (!data) return "";
 
-  for (const key of [
-    "html",
-    "content",
-    "writeUp",
-    "writeup",
-    "body",
-    "description",
-    "pageContent",
-    "htmlContent"
-  ]) {
+  for (const key of ["html","content","writeUp","writeup","body","description","pageContent","htmlContent"]) {
     if (typeof data[key] === "string") return data[key];
   }
 
@@ -632,7 +483,6 @@ function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/* SAVE NORMAL PAGE */
 document.getElementById("savePage").addEventListener("click", saveNormalPage);
 
 async function saveNormalPage() {
@@ -641,15 +491,8 @@ async function saveNormalPage() {
   const title = pageTitle.value.trim();
   const html = pageContent.value;
 
-  if (!title) {
-    showStatus("Enter a page title.", "error");
-    return;
-  }
-
-  if (!html.trim()) {
-    showStatus("Enter the page content.", "error");
-    return;
-  }
+  if (!title) return showStatus("Enter a page title.", "error");
+  if (!html.trim()) return showStatus("Enter the page content.", "error");
 
   const saveButton = document.getElementById("savePage");
   saveButton.disabled = true;
@@ -660,30 +503,19 @@ async function saveNormalPage() {
     const oldData = existing.exists() ? (existing.val() || {}) : {};
 
     const pageData = {
-      title,
-      name: title,
-      html,
-      content: html,
-      writeUp: html,
-      published: published.checked,
-      order: oldData.order || 0,
-      updatedAt: Date.now()
+      title,name:title,html,content:html,writeUp:html,
+      published:published.checked,
+      order:oldData.order || 0,
+      updatedAt:Date.now()
     };
 
     await set(pageRef, pageData);
 
-    normalPageCache.set(currentPage, {
-      title,
-      html,
-      published: published.checked
-    });
-
+    normalPageCache.set(currentPage, {title,html,published:published.checked});
     showStatus(capitalize(currentPage) + " page published successfully.", "success");
-
   } catch (error) {
     console.error(error);
     showStatus("Could not publish " + currentPage + ": " + error.message, "error");
-
   } finally {
     saveButton.disabled = false;
   }
@@ -691,11 +523,222 @@ async function saveNormalPage() {
 
 document.getElementById("clearPage").addEventListener("click", () => {
   if (!requireAdmin()) return;
-
   pageTitle.value = capitalize(currentPage);
   pageContent.value = "";
   published.checked = true;
 });
+
+/* MULTIPLE WISHES SECTIONS */
+document.getElementById("saveWishesSection").addEventListener("click", saveWishesSection);
+document.getElementById("clearWishesSection").addEventListener("click", clearWishesSectionForm);
+
+async function saveWishesSection() {
+  if (!requireAdmin()) return;
+
+  const title = wishesSectionTitle.value.trim();
+  const html = wishesSectionContent.value;
+  const order = Number(wishesSectionOrder.value) || 0;
+
+  if (!title) {
+    showStatus("Enter a title for this Wishes section.", "error");
+    return;
+  }
+
+  if (!html.trim()) {
+    showStatus("Enter the HTML or content for this Wishes section.", "error");
+    return;
+  }
+
+  const button = document.getElementById("saveWishesSection");
+  button.disabled = true;
+
+  try {
+    let sectionRef;
+    let id;
+    let oldData = {};
+
+    if (currentWishesSectionId) {
+      id = currentWishesSectionId;
+      sectionRef = ref(db, "kulzzyWishesSections/" + id);
+
+      const oldSnapshot = await get(sectionRef);
+      if (oldSnapshot.exists()) oldData = oldSnapshot.val() || {};
+    } else {
+      sectionRef = push(ref(db, "kulzzyWishesSections"));
+      id = sectionRef.key;
+    }
+
+    const now = Date.now();
+
+    await set(sectionRef, {
+      ...oldData,
+      id,
+      title,
+      name:title,
+      html,
+      content:html,
+      writeUp:html,
+      published:wishesSectionPublished.checked,
+      order,
+      createdAt:oldData.createdAt || now,
+      updatedAt:now
+    });
+
+    showStatus(
+      wishesSectionPublished.checked
+        ? "Wishes section saved and published successfully."
+        : "Wishes section saved as unpublished.",
+      "success"
+    );
+
+    clearWishesSectionForm();
+    await loadWishesSections();
+
+  } catch (error) {
+    console.error("Wishes section save error:", error);
+    showStatus("Could not save Wishes section: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadWishesSections() {
+  if (!requireAdmin() || !db) return;
+
+  wishesSectionsList.innerHTML = '<div class="help">Loading Wishes sections...</div>';
+
+  try {
+    const snapshot = await get(ref(db, "kulzzyWishesSections"));
+    wishesSectionsList.innerHTML = "";
+
+    if (!snapshot.exists()) {
+      wishesSectionsList.innerHTML = '<div class="help">No separate Wishes sections have been created yet.</div>';
+      return;
+    }
+
+    const data = snapshot.val() || {};
+
+    const sections = Object.keys(data).map((id) => ({
+      id,
+      ...(data[id] || {})
+    })).sort((a,b) => {
+      const orderDifference = (Number(a.order) || 0) - (Number(b.order) || 0);
+      if (orderDifference !== 0) return orderDifference;
+      return String(a.title || a.name || "").localeCompare(String(b.title || b.name || ""));
+    });
+
+    if (!sections.length) {
+      wishesSectionsList.innerHTML = '<div class="help">No separate Wishes sections have been created yet.</div>';
+      return;
+    }
+
+    sections.forEach((section) => {
+      const row = document.createElement("div");
+      row.className = "moreItem";
+
+      const info = document.createElement("div");
+      info.className = "moreItemTitle";
+      info.textContent =
+        (section.title || section.name || "Untitled section") +
+        " — " +
+        (section.published === false ? "UNPUBLISHED" : "PUBLISHED") +
+        " — Order: " + (Number(section.order) || 0);
+
+      const actions = document.createElement("div");
+      actions.className = "moreItemButtons";
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary smallButton";
+      edit.textContent = "EDIT";
+      edit.addEventListener("click", () => editWishesSection(section.id));
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger smallButton";
+      del.textContent = "DELETE";
+      del.addEventListener("click", () =>
+        deleteWishesSection(section.id, section.title || section.name || "Untitled section")
+      );
+
+      actions.append(edit, del);
+      row.append(info, actions);
+      wishesSectionsList.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("Wishes section load error:", error);
+    wishesSectionsList.innerHTML = '<div class="help">Could not load Wishes sections: ' +
+      escapeAdminText(error.message) + '</div>';
+  }
+}
+
+async function editWishesSection(id) {
+  if (!requireAdmin()) return;
+
+  try {
+    const snapshot = await get(ref(db, "kulzzyWishesSections/" + id));
+
+    if (!snapshot.exists()) {
+      showStatus("That Wishes section no longer exists.", "error");
+      await loadWishesSections();
+      return;
+    }
+
+    const data = snapshot.val() || {};
+
+    currentWishesSectionId = id;
+    wishesSectionTitle.value = data.title || data.name || "";
+    wishesSectionContent.value = getHTML(data);
+    wishesSectionOrder.value = Number(data.order) || 0;
+    wishesSectionPublished.checked = data.published !== false;
+
+    document.getElementById("saveWishesSection").textContent = "UPDATE WISHES SECTION";
+
+    document.getElementById("wishesSectionsAdminCard").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  } catch (error) {
+    console.error(error);
+    showStatus("Could not open Wishes section: " + error.message, "error");
+  }
+}
+
+async function deleteWishesSection(id, title) {
+  if (!requireAdmin()) return;
+
+  if (!confirm("Delete this Wishes section?\n\n" + title)) return;
+
+  try {
+    await remove(ref(db, "kulzzyWishesSections/" + id));
+
+    if (currentWishesSectionId === id) clearWishesSectionForm();
+
+    showStatus("Wishes section deleted successfully.", "success");
+    await loadWishesSections();
+
+  } catch (error) {
+    console.error(error);
+    showStatus("Could not delete Wishes section: " + error.message, "error");
+  }
+}
+
+function clearWishesSectionForm() {
+  currentWishesSectionId = null;
+  wishesSectionTitle.value = "";
+  wishesSectionContent.value = "";
+  wishesSectionOrder.value = "0";
+  wishesSectionPublished.checked = true;
+  document.getElementById("saveWishesSection").textContent = "PUBLISH WISHES SECTION";
+}
+
+function escapeAdminText(value) {
+  const element = document.createElement("span");
+  element.textContent = String(value || "");
+  return element.innerHTML;
+}
 
 /* MORE PAGES */
 document.getElementById("saveMore").addEventListener("click", saveMorePage);
@@ -708,15 +751,8 @@ async function saveMorePage() {
   const html = moreContent.value;
   const order = Number(moreOrder.value) || 0;
 
-  if (!title) {
-    showStatus("Enter the More page title.", "error");
-    return;
-  }
-
-  if (!html.trim()) {
-    showStatus("Enter the More page content.", "error");
-    return;
-  }
+  if (!title) return showStatus("Enter the More page title.", "error");
+  if (!html.trim()) return showStatus("Enter the More page content.", "error");
 
   const saveButton = document.getElementById("saveMore");
   saveButton.disabled = true;
@@ -734,40 +770,28 @@ async function saveMorePage() {
     }
 
     const pageData = {
-      id,
-      title,
-      name: title,
-      html,
-      content: html,
-      writeUp: html,
-      published: morePublished.checked,
-      order,
-      updatedAt: Date.now()
+      id,title,name:title,html,content:html,writeUp:html,
+      published:morePublished.checked,order,updatedAt:Date.now()
     };
 
     await set(pageRef, pageData);
-
     showStatus("More page published successfully.", "success");
-
     clearMoreForm();
     await loadMorePages();
 
   } catch (error) {
     console.error(error);
     showStatus("Could not save More page: " + error.message, "error");
-
   } finally {
     saveButton.disabled = false;
   }
 }
 
-/* LOAD MORE PAGES */
 async function loadMorePages() {
   if (!requireAdmin() || !db) return;
 
   try {
     const snapshot = await get(ref(db, "kulzzyMorePages"));
-
     moreList.innerHTML = "";
 
     if (!snapshot.exists()) {
@@ -776,17 +800,10 @@ async function loadMorePages() {
     }
 
     const data = snapshot.val();
-
     const pages = Object.keys(data).map((id) => {
       const page = data[id] || {};
-
-      return {
-        id,
-        title: page.title || page.name || "Untitled",
-        order: Number(page.order) || 0,
-        published: page.published !== false
-      };
-    }).sort((a, b) => a.order - b.order);
+      return {id,title:page.title || page.name || "Untitled",order:Number(page.order) || 0,published:page.published !== false};
+    }).sort((a,b) => a.order - b.order);
 
     pages.forEach((page) => {
       const item = document.createElement("div");
@@ -815,14 +832,12 @@ async function loadMorePages() {
       item.append(title, buttons);
       moreList.appendChild(item);
     });
-
   } catch (error) {
     console.error(error);
     showStatus("Could not load More pages: " + error.message, "error");
   }
 }
 
-/* EDIT MORE PAGE */
 async function editMorePage(id) {
   if (!requireAdmin()) return;
 
@@ -835,40 +850,29 @@ async function editMorePage(id) {
     }
 
     const data = snapshot.val();
-
     currentMoreId = id;
     moreTitle.value = data.title || data.name || "";
     moreContent.value = getHTML(data);
     moreOrder.value = Number(data.order) || 0;
     morePublished.checked = data.published !== false;
-
     document.getElementById("saveMore").textContent = "UPDATE MORE PAGE";
 
-    document.getElementById("moreTitle").scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-
+    document.getElementById("moreTitle").scrollIntoView({behavior:"smooth",block:"center"});
   } catch (error) {
     console.error(error);
     showStatus("Could not edit page: " + error.message, "error");
   }
 }
 
-/* DELETE MORE PAGE */
 async function deleteMorePage(id, title) {
   if (!requireAdmin()) return;
-
   if (!confirm("Delete this More page?\n\n" + title)) return;
 
   try {
     await remove(ref(db, "kulzzyMorePages/" + id));
-
     if (currentMoreId === id) clearMoreForm();
-
     showStatus("More page deleted successfully.", "success");
     await loadMorePages();
-
   } catch (error) {
     console.error(error);
     showStatus("Could not delete page: " + error.message, "error");
@@ -881,23 +885,18 @@ function clearMoreForm() {
   moreContent.value = "";
   moreOrder.value = "0";
   morePublished.checked = true;
-
   document.getElementById("saveMore").textContent = "PUBLISH MORE PAGE";
 }
 
 /* VOTING PAGE EVENTS */
 document.getElementById("saveVoter").addEventListener("click", saveVoterPage);
 document.getElementById("clearVoter").addEventListener("click", clearVoterForm);
-
 voterImageFile.addEventListener("change", previewVoterImage);
 removeVoterImageButton.addEventListener("click", clearSelectedVoterImage);
 
-/* PREVIEW SELECTED PICTURE */
 function previewVoterImage() {
   if (!requireAdmin()) return;
-
   const file = voterImageFile.files && voterImageFile.files[0];
-
   if (!file) return;
 
   if (!file.type || !file.type.startsWith("image/")) {
@@ -907,7 +906,6 @@ function previewVoterImage() {
   }
 
   const reader = new FileReader();
-
   reader.onload = () => {
     selectedVoterImageDataUrl = String(reader.result || "");
     voterImagePreview.src = selectedVoterImageDataUrl;
@@ -915,15 +913,10 @@ function previewVoterImage() {
     voterCurrentImageNote.textContent = "Selected picture: " + file.name;
     removeCurrentVoterImage = false;
   };
-
-  reader.onerror = () => {
-    showStatus("Could not preview this picture. Please choose another image.", "error");
-  };
-
+  reader.onerror = () => showStatus("Could not preview this picture. Please choose another image.", "error");
   reader.readAsDataURL(file);
 }
 
-/* CLEAR PICTURE SELECTION */
 function clearSelectedVoterImage() {
   if (!requireAdmin()) return;
 
@@ -942,76 +935,44 @@ function clearSelectedVoterImage() {
   }
 }
 
-/* CLOUDINARY IMAGE UPLOAD */
 async function uploadVoterPicture(file, id) {
   const endpoint = "https://api.cloudinary.com/v1_1/s4j0x7dk/image/upload";
   const form = new FormData();
-
   form.append("file", file);
   form.append("upload_preset", "NAVIGATION BAR");
   form.append("folder", "kulzzy-voters-pages/" + id);
 
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
-
     request.open("POST", endpoint, true);
     request.timeout = 90000;
 
     request.onload = function() {
       let result = {};
+      try { result = JSON.parse(request.responseText || "{}"); } catch (error) {}
 
-      try {
-        result = JSON.parse(request.responseText || "{}");
-      } catch (error) {
-        // The response was not valid JSON.
-      }
-
-      if (
-        request.status >= 200 &&
-        request.status < 300 &&
-        result.secure_url
-      ) {
+      if (request.status >= 200 && request.status < 300 && result.secure_url) {
         resolve(result.secure_url);
         return;
       }
 
       let message = "Cloudinary returned HTTP " + request.status + ".";
-
-      if (result.error && result.error.message) {
-        message = result.error.message;
-      }
-
+      if (result.error && result.error.message) message = result.error.message;
       reject(new Error(message));
     };
 
-    request.onerror = function() {
-      reject(new Error(
-        "The browser could not connect to Cloudinary. Check your internet connection and try again."
-      ));
-    };
-
-    request.ontimeout = function() {
-      reject(new Error(
-        "Cloudinary upload timed out after 90 seconds. Try again when your connection is stable."
-      ));
-    };
-
-    request.onabort = function() {
-      reject(new Error("The picture upload was cancelled."));
-    };
+    request.onerror = () => reject(new Error("The browser could not connect to Cloudinary. Check your internet connection and try again."));
+    request.ontimeout = () => reject(new Error("Cloudinary upload timed out after 90 seconds. Try again when your connection is stable."));
+    request.onabort = () => reject(new Error("The picture upload was cancelled."));
 
     try {
       request.send(form);
     } catch (error) {
-      reject(new Error(
-        "Could not start Cloudinary upload: " +
-        (error.message || "Unknown browser error")
-      ));
+      reject(new Error("Could not start Cloudinary upload: " + (error.message || "Unknown browser error")));
     }
   });
 }
 
-/* SAVE VOTING PAGE */
 async function saveVoterPage() {
   if (!requireAdmin()) return;
 
@@ -1021,24 +982,12 @@ async function saveVoterPage() {
   const order = Number(voterOrder.value) || 0;
   const file = voterImageFile.files && voterImageFile.files[0];
 
-  if (!title) {
-    showStatus("Enter the competition title.", "error");
-    return;
-  }
-
-  if (!file && !currentVoterImageUrl && !selectedVoterImageDataUrl) {
-    showStatus("Choose a competition picture from your device before saving.", "error");
-    return;
-  }
-
-  if (!url && !html.trim()) {
-    showStatus("Enter a voting page URL or paste the page HTML/content.", "error");
-    return;
-  }
+  if (!title) return showStatus("Enter the competition title.", "error");
+  if (!file && !currentVoterImageUrl && !selectedVoterImageDataUrl) return showStatus("Choose a competition picture from your device before saving.", "error");
+  if (!url && !html.trim()) return showStatus("Enter a voting page URL or paste the page HTML/content.", "error");
 
   const button = document.getElementById("saveVoter");
   const oldButtonText = button.textContent;
-
   button.disabled = true;
 
   try {
@@ -1055,19 +1004,12 @@ async function saveVoterPage() {
 
     const oldSnap = currentVoterId ? await get(pageRef) : null;
     const oldData = oldSnap && oldSnap.exists() ? oldSnap.val() : {};
-
     let image = currentVoterImageUrl || oldData.image || oldData.imageUrl || "";
 
     if (file) {
       button.textContent = "UPLOADING PICTURE…";
-
-      showStatus(
-        "Uploading your competition picture. Please keep this page open…",
-        "info"
-      );
-
+      showStatus("Uploading your competition picture. Please keep this page open…", "info");
       image = await uploadVoterPicture(file, id);
-
     } else if (removeCurrentVoterImage && !selectedVoterImageDataUrl) {
       image = "";
     }
@@ -1080,66 +1022,40 @@ async function saveVoterPage() {
     button.textContent = "SAVING PAGE…";
 
     await set(pageRef, {
-      id,
-      title,
-      name: title,
-      image,
-      imageUrl: image,
-      url,
-      pageUrl: url,
-      html,
-      content: html,
-      order,
-      published: voterPublished.checked,
-      createdAt: oldData.createdAt || Date.now(),
-      updatedAt: Date.now()
+      id,title,name:title,image,imageUrl:image,url,pageUrl:url,html,content:html,order,
+      published:voterPublished.checked,
+      createdAt:oldData.createdAt || Date.now(),
+      updatedAt:Date.now()
     });
 
     showStatus("Voting page saved successfully with its picture.", "success");
-
     clearVoterForm();
     await loadVoterPages();
 
   } catch (error) {
     console.error("Voting page publish error:", error);
-
-    showStatus(
-      "Could not save voting page: " +
-      (error && error.message ? error.message : String(error)),
-      "error"
-    );
-
+    showStatus("Could not save voting page: " + (error && error.message ? error.message : String(error)), "error");
   } finally {
     button.disabled = false;
-    button.textContent = currentVoterId
-      ? "UPDATE VOTING PAGE"
-      : oldButtonText;
+    button.textContent = currentVoterId ? "UPDATE VOTING PAGE" : oldButtonText;
   }
 }
 
-/* LOAD VOTING PAGES */
 async function loadVoterPages() {
   if (!requireAdmin() || !db || !voterList) return;
 
   try {
     const snap = await get(ref(db, "kulzzyVotersPages"));
-
     voterList.innerHTML = "";
 
     if (!snap.exists()) {
-      voterList.innerHTML =
-        '<div class="help">No voting pages have been added yet.</div>';
+      voterList.innerHTML = '<div class="help">No voting pages have been added yet.</div>';
       return;
     }
 
     const data = snap.val();
-
-    const pages = Object.keys(data).map((id) => ({
-      id,
-      ...(data[id] || {})
-    })).sort((a, b) =>
-      (Number(a.order) || 0) - (Number(b.order) || 0)
-    );
+    const pages = Object.keys(data).map((id) => ({id,...(data[id] || {})}))
+      .sort((a,b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
     pages.forEach((page) => {
       const row = document.createElement("div");
@@ -1154,20 +1070,12 @@ async function loadVoterPages() {
       const thumb = document.createElement("img");
       thumb.alt = "";
       thumb.src = page.image || page.imageUrl || "";
-      thumb.style.cssText =
-        "width:58px;height:58px;object-fit:cover;border-radius:8px;background:#fff;flex-shrink:0";
-
-      if (!page.image && !page.imageUrl) {
-        thumb.style.display = "none";
-      }
+      thumb.style.cssText = "width:58px;height:58px;object-fit:cover;border-radius:8px;background:#fff;flex-shrink:0";
+      if (!page.image && !page.imageUrl) thumb.style.display = "none";
 
       const info = document.createElement("div");
       info.className = "moreItemTitle";
-
-      info.textContent =
-        (page.title || page.name || "Untitled") +
-        " — " +
-        (page.published === false ? "UNPUBLISHED" : "PUBLISHED");
+      info.textContent = (page.title || page.name || "Untitled") + " — " + (page.published === false ? "UNPUBLISHED" : "PUBLISHED");
 
       infoWrap.append(thumb, info);
 
@@ -1184,26 +1092,15 @@ async function loadVoterPages() {
       del.type = "button";
       del.className = "danger smallButton";
       del.textContent = "DELETE";
-
-      del.addEventListener("click", () =>
-        deleteVoterPage(
-          page.id,
-          page.title || page.name || "Untitled"
-        )
-      );
+      del.addEventListener("click", () => deleteVoterPage(page.id, page.title || page.name || "Untitled"));
 
       actions.append(edit, del);
       row.append(infoWrap, actions);
       voterList.appendChild(row);
     });
-
   } catch (error) {
     console.error(error);
-
-    voterList.innerHTML =
-      '<div class="help">Could not load voting pages: ' +
-      escapeVoterText(error.message) +
-      "</div>";
+    voterList.innerHTML = '<div class="help">Could not load voting pages: ' + escapeVoterText(error.message) + "</div>";
   }
 }
 
@@ -1213,7 +1110,6 @@ function escapeVoterText(value) {
   return el.innerHTML;
 }
 
-/* EDIT VOTING PAGE */
 async function editVoterPage(id) {
   if (!requireAdmin()) return;
 
@@ -1226,7 +1122,6 @@ async function editVoterPage(id) {
     }
 
     const d = snap.val();
-
     currentVoterId = id;
     voterTitle.value = d.title || d.name || "";
 
@@ -1238,16 +1133,11 @@ async function editVoterPage(id) {
     if (currentVoterImageUrl) {
       voterImagePreview.src = currentVoterImageUrl;
       voterImagePreviewWrap.style.display = "block";
-
-      voterCurrentImageNote.textContent =
-        "Current picture is saved. Choose another picture only if you want to replace it.";
-
+      voterCurrentImageNote.textContent = "Current picture is saved. Choose another picture only if you want to replace it.";
     } else {
       voterImagePreview.removeAttribute("src");
       voterImagePreviewWrap.style.display = "none";
-
-      voterCurrentImageNote.textContent =
-        "No picture saved. Choose one from your device.";
+      voterCurrentImageNote.textContent = "No picture saved. Choose one from your device.";
     }
 
     voterUrl.value = d.url || d.pageUrl || "";
@@ -1256,11 +1146,7 @@ async function editVoterPage(id) {
     voterPublished.checked = d.published !== false;
 
     document.getElementById("saveVoter").textContent = "UPDATE VOTING PAGE";
-
-    document.getElementById("votersAdminCard").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    document.getElementById("votersAdminCard").scrollIntoView({behavior:"smooth",block:"start"});
 
   } catch (error) {
     console.error(error);
@@ -1268,56 +1154,41 @@ async function editVoterPage(id) {
   }
 }
 
-/* DELETE VOTING PAGE */
 async function deleteVoterPage(id, title) {
   if (!requireAdmin()) return;
-
   if (!confirm("Delete this voting page?\n\n" + title)) return;
 
   try {
     await remove(ref(db, "kulzzyVotersPages/" + id));
-
-    if (currentVoterId === id) {
-      clearVoterForm();
-    }
-
+    if (currentVoterId === id) clearVoterForm();
     showStatus("Voting page deleted.", "success");
     await loadVoterPages();
-
   } catch (error) {
     console.error(error);
     showStatus("Could not delete voting page: " + error.message, "error");
   }
 }
 
-/* RESET VOTING PAGE FORM */
 function clearVoterForm() {
   currentVoterId = null;
   currentVoterImageUrl = "";
   selectedVoterImageDataUrl = "";
   removeCurrentVoterImage = false;
-
   voterTitle.value = "";
   voterImageFile.value = "";
-
   voterImagePreview.removeAttribute("src");
   voterImagePreviewWrap.style.display = "none";
   voterCurrentImageNote.textContent = "";
-
   voterUrl.value = "";
   voterContent.value = "";
   voterOrder.value = "0";
   voterPublished.checked = true;
-
   document.getElementById("saveVoter").textContent = "PUBLISH VOTING PAGE";
 }
 
-/* SIGN OUT ON REQUEST THROUGH THE ADMIN SESSION */
 window.addEventListener("beforeunload", () => {
   // Firebase manages its own authentication session.
   // Closing the page does not sign the user out.
 });
-</script>
-
-</body>
+</script></body>
 </html>
