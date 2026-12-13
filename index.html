@@ -718,7 +718,7 @@ pointer-events:none
 <div id="kulzzyVotersDetail" class="kulzzyVotersDetail" style="display:none"></div>
 </section>
 
-<!-- WISHES CONTENT COMES ONLY FROM ADMIN -->
+<!-- WISHES CONTENT COMES FROM LEGACY ADMIN CONTENT AND NEW ADMIN WISHES SECTIONS -->
 <section id="kulzzy-wishes" class="kulzzySection">
 <div id="kulzzyPublished-wishes" class="kulzzyPublishedContent"></div>
 </section>
@@ -786,6 +786,16 @@ const normalSections=["home","request","wishes","market","chat","voters"];
 const sectionCache=Object.create(null);
 const sectionLoading=Object.create(null);
 const sectionListeners=Object.create(null);
+
+/* NEW WISHES MULTI-SECTION DATA */
+
+let wishesLegacyPage=null;
+let wishesSectionsData={};
+let wishesLegacyUnsubscribe=null;
+let wishesSectionsUnsubscribe=null;
+let wishesLegacyReady=false;
+let wishesSectionsReady=false;
+let wishesLoadError=null;
 
 let morePagesLoaded=false;
 let morePagesLoading=null;
@@ -1059,6 +1069,328 @@ sectionCache[section]=container.innerHTML;
 
 
 /* =========================================
+   NEW WISHES MULTI-SECTION SYSTEM
+   LEGACY CONTENT IS PRESERVED.
+   NEW ADMIN SECTIONS USE:
+   kulzzyWishesSections/<section-id>
+========================================= */
+
+function resetWishesListeners(){
+
+if(typeof wishesLegacyUnsubscribe==="function"){
+wishesLegacyUnsubscribe();
+}
+
+if(typeof wishesSectionsUnsubscribe==="function"){
+wishesSectionsUnsubscribe();
+}
+
+wishesLegacyUnsubscribe=null;
+wishesSectionsUnsubscribe=null;
+
+wishesLegacyReady=false;
+wishesSectionsReady=false;
+wishesLoadError=null;
+}
+
+function getWishesSectionsList(){
+
+return Object.keys(wishesSectionsData||{}).map(id=>{
+
+const section=wishesSectionsData[id]||{};
+
+return {
+id,
+...section
+};
+
+}).filter(section=>section.published!==false).sort((a,b)=>{
+
+const orderA=Number(a.order)||0;
+const orderB=Number(b.order)||0;
+
+if(orderA!==orderB)return orderA-orderB;
+
+return String(a.id).localeCompare(String(b.id));
+
+});
+}
+
+function renderWishesSections(){
+
+const container=$("kulzzyPublished-wishes");
+
+if(!container)return;
+
+if(wishesLoadError){
+
+showPageStatus(
+container,
+"Unable to retrieve Wishes sections. Check your internet connection and Firebase database permissions.",
+()=>{
+resetWishesListeners();
+loadWishesSections(true);
+}
+);
+
+return;
+}
+
+if(!wishesLegacyReady||!wishesSectionsReady){
+
+showPageStatus(
+container,
+"Loading published Wishes...",
+null
+);
+
+return;
+}
+
+container.innerHTML="";
+
+let displayedCount=0;
+
+/* FIRST: DISPLAY THE EXISTING LEGACY WISHES PAGE */
+
+if(
+wishesLegacyPage &&
+wishesLegacyPage.published!==false
+){
+
+const legacyHTML=getPageHTML(wishesLegacyPage);
+
+if(legacyHTML.trim()){
+
+const legacyWrapper=document.createElement("div");
+
+legacyWrapper.className="kulzzyWishesLegacySection";
+legacyWrapper.style.width="100%";
+legacyWrapper.style.maxWidth="none";
+legacyWrapper.style.margin="0";
+legacyWrapper.style.padding="0";
+
+legacyWrapper.innerHTML=legacyHTML;
+
+container.appendChild(legacyWrapper);
+
+executePublishedScripts(legacyWrapper);
+enablePublishedTouch(legacyWrapper);
+
+displayedCount++;
+
+}
+
+}
+
+/* SECOND: DISPLAY ALL NEW PUBLISHED WISHES SECTIONS */
+
+const publishedSections=getWishesSectionsList();
+
+publishedSections.forEach(section=>{
+
+const html=getPageHTML(section);
+
+if(!html.trim())return;
+
+const wrapper=document.createElement("div");
+
+wrapper.className="kulzzyWishesAdminSection";
+wrapper.dataset.wishesSectionId=section.id;
+
+wrapper.style.width="100%";
+wrapper.style.maxWidth="none";
+wrapper.style.margin="0";
+wrapper.style.padding="0";
+
+/* KEEP THE SECTION TITLE SEPARATE FROM ITS HTML */
+
+if(section.title||section.name){
+
+const heading=document.createElement("div");
+
+heading.className="kulzzyWishesSectionTitle";
+heading.textContent=section.title||section.name;
+
+heading.style.width="100%";
+heading.style.padding="10px";
+heading.style.color="#ffd700";
+heading.style.fontWeight="bold";
+heading.style.fontSize="18px";
+
+wrapper.appendChild(heading);
+
+}
+
+const content=document.createElement("div");
+
+content.className="kulzzyWishesSectionContent";
+content.style.width="100%";
+content.style.maxWidth="none";
+content.innerHTML=html;
+
+wrapper.appendChild(content);
+
+container.appendChild(wrapper);
+
+executePublishedScripts(content);
+enablePublishedTouch(wrapper);
+
+displayedCount++;
+
+});
+
+if(displayedCount===0){
+
+showPageStatus(
+container,
+"No published Wishes content is currently available. Please check the Admin panel.",
+()=>{
+resetWishesListeners();
+loadWishesSections(true);
+}
+);
+
+return;
+}
+
+enablePublishedTouch(container);
+
+sectionCache.wishes=container.innerHTML;
+
+}
+
+/* CONNECT TO BOTH WISHES DATABASE PATHS */
+
+function loadWishesSections(forceRefresh=false){
+
+const container=$("kulzzyPublished-wishes");
+
+if(!container)return Promise.resolve();
+
+if(!db){
+
+showPageStatus(
+container,
+"The Firebase connection did not start. Check your connection and reload this page.",
+()=>{
+loadWishesSections(true);
+}
+);
+
+return Promise.resolve();
+}
+
+/* DO NOT CREATE DUPLICATE LISTENERS */
+
+if(
+!forceRefresh &&
+wishesLegacyUnsubscribe &&
+wishesSectionsUnsubscribe
+){
+return Promise.resolve();
+}
+
+if(forceRefresh){
+resetWishesListeners();
+}
+
+showPageStatus(
+container,
+"Loading published Wishes...",
+null
+);
+
+return new Promise(resolve=>{
+
+let initialConnections=0;
+
+function finishInitialConnection(){
+
+initialConnections++;
+
+if(initialConnections>=2){
+resolve();
+}
+
+}
+
+/* LISTENER 1: EXISTING LEGACY WISHES CONTENT */
+
+wishesLegacyUnsubscribe=onValue(
+
+ref(db,"kulzzyContent/wishes"),
+
+snapshot=>{
+
+wishesLegacyPage=
+snapshot.exists()?snapshot.val():null;
+
+wishesLegacyReady=true;
+wishesLoadError=null;
+
+renderWishesSections();
+
+finishInitialConnection();
+
+},
+
+error=>{
+
+console.error("Legacy Wishes loading error:",error);
+
+wishesLoadError=error;
+wishesLegacyReady=true;
+
+renderWishesSections();
+
+finishInitialConnection();
+
+}
+
+);
+
+/* LISTENER 2: NEW MULTIPLE WISHES SECTIONS */
+
+wishesSectionsUnsubscribe=onValue(
+
+ref(db,"kulzzyWishesSections"),
+
+snapshot=>{
+
+wishesSectionsData=
+snapshot.exists()?snapshot.val():{};
+
+wishesSectionsReady=true;
+wishesLoadError=null;
+
+renderWishesSections();
+
+finishInitialConnection();
+
+},
+
+error=>{
+
+console.error("Multiple Wishes sections loading error:",error);
+
+wishesLoadError=error;
+wishesSectionsReady=true;
+
+renderWishesSections();
+
+finishInitialConnection();
+
+}
+
+);
+
+});
+
+}
+
+
+/* =========================================
    FIREBASE REAL-TIME PUBLISHED CONTENT
    ADMIN PUBLISHES TO kulzzyContent/SECTION
 ========================================= */
@@ -1067,6 +1399,12 @@ function loadNormalSection(section){
 
 if(!normalSections.includes(section)){
 return Promise.resolve();
+}
+
+/* WISHES HAS ITS OWN COMBINED LOADER */
+
+if(section==="wishes"){
+return loadWishesSections();
 }
 
 const container=$("kulzzyPublished-"+section);
@@ -1120,16 +1458,12 @@ container,
 "No published content was found for this page. Please check that the page has been published in the Admin panel.",
 ()=>{
 
-/* DISCONNECT THE OLD LISTENER BEFORE RETRYING */
-
 if(sectionListeners[section]){
 sectionListeners[section]();
 delete sectionListeners[section];
 }
 
 delete sectionCache[section];
-
-/* CONNECT TO FIREBASE AGAIN */
 
 loadNormalSection(section);
 
@@ -1141,8 +1475,6 @@ loadNormalSection(section);
 enablePublishedTouch(container);
 
 }
-
-/* COMPLETE INITIAL CONNECTION */
 
 if(firstLoad){
 firstLoad=false;
@@ -1158,8 +1490,6 @@ console.error(
 section,
 error
 );
-
-/* REMOVE FAILED LISTENER SO RETRY CAN RECONNECT */
 
 if(sectionListeners[section]){
 sectionListeners[section]();
@@ -1180,10 +1510,7 @@ resolve();
 }
 
 }
-
 );
-
-/* SAVE THE LISTENER SO IT IS NOT CREATED TWICE */
 
 sectionListeners[section]=unsubscribe;
 
@@ -1942,10 +2269,14 @@ loadKulzzyVoters();
 return;
 }
 
-/*
-WISHES IS CONTROLLED ENTIRELY BY ADMIN.
-Its content is received through Firebase real-time listening.
-*/
+/* WISHES USES THE NEW COMBINED REAL-TIME LOADER */
+
+if(section==="wishes"){
+loadWishesSections();
+return;
+}
+
+/* ALL OTHER SECTIONS KEEP THEIR EXISTING LOADER */
 
 loadNormalSection(section);
 }
@@ -2119,14 +2450,6 @@ indicator.style.transform="translate(-50%,-12px)";
 window.kulzzyShowRefreshIndicator=showIndicator;
 window.kulzzyHideRefreshIndicator=hideIndicator;
 
-function resetGesture(){
-
-tracking=false;
-armed=false;
-currentDistance=0;
-
-}
-
 
 /* =========================================
    FORCE REFRESH HOME FROM FIREBASE
@@ -2137,7 +2460,10 @@ async function refreshHomeContent(){
 if(refreshing)return;
 
 refreshing=true;
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
 
 showIndicator("Refreshing Home...",0);
 
@@ -2206,14 +2532,52 @@ if(!db){
 throw new Error("Firebase connection is not available.");
 }
 
+/* WISHES MUST REFRESH BOTH DATABASE PATHS */
+
+if(section==="wishes"){
+
+showIndicator("Refreshing all Wishes sections...",0);
+
+try{
+
+const results=await Promise.all([
+
+get(ref(db,"kulzzyContent/wishes")),
+
+get(ref(db,"kulzzyWishesSections"))
+
+]);
+
+wishesLegacyPage=
+results[0].exists()?results[0].val():null;
+
+wishesSectionsData=
+results[1].exists()?results[1].val():{};
+
+wishesLegacyReady=true;
+wishesSectionsReady=true;
+wishesLoadError=null;
+
+renderWishesSections();
+
+return;
+
+}catch(error){
+
+console.error("Wishes refresh failed:",error);
+
+throw error;
+
+}
+
+}
+
 showIndicator(
 "Checking latest "+section.toUpperCase()+" content...",
 0
 );
 
 try{
-
-/* FETCH A FRESH COPY DIRECTLY FROM FIREBASE */
 
 const snapshot=await get(
 ref(db,"kulzzyContent/"+section)
@@ -2222,8 +2586,6 @@ ref(db,"kulzzyContent/"+section)
 const page=snapshot.exists()?snapshot.val():null;
 
 const html=page?getPageHTML(page):"";
-
-/* REPLACE THE DISPLAYED CONTENT */
 
 displayNormalContent(section,html);
 
@@ -2274,7 +2636,10 @@ const chat=$("kulzzy-chat");
 if(more&&more.classList.contains("open")){
 
 refreshing=true;
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
 
 showIndicator("Refreshing More page...",0);
 
@@ -2331,7 +2696,10 @@ return;
 const section=activeSection.id.replace("kulzzy-","");
 
 refreshing=true;
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
 
 showIndicator("Refreshing "+section.toUpperCase()+"...",0);
 
@@ -2386,14 +2754,22 @@ hideIndicator();
 document.addEventListener("touchstart",function(event){
 
 if(refreshing||event.touches.length!==1){
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
+
 return;
 }
 
 const scroller=getActiveScroller();
 
 if(!scroller||scroller.scrollTop>2){
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
+
 return;
 }
 
@@ -2421,16 +2797,26 @@ if(
 Math.abs(deltaX)>
 Math.abs(deltaY)*MAX_HORIZONTAL_RATIO
 ){
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
+
 hideIndicator();
+
 return;
 }
 
 const scroller=getActiveScroller();
 
 if(!scroller||scroller.scrollTop>2){
-resetGesture();
+
+tracking=false;
+armed=false;
+currentDistance=0;
+
 hideIndicator();
+
 return;
 }
 
@@ -2464,7 +2850,9 @@ if(!tracking)return;
 const shouldRefresh=
 armed&&currentDistance>=REFRESH_DISTANCE;
 
-resetGesture();
+tracking=false;
+armed=false;
+currentDistance=0;
 
 if(shouldRefresh){
 
@@ -2481,7 +2869,9 @@ hideIndicator();
 
 document.addEventListener("touchcancel",function(){
 
-resetGesture();
+tracking=false;
+armed=false;
+currentDistance=0;
 
 hideIndicator();
 
