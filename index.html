@@ -1722,6 +1722,38 @@ homePageLoading=null;
 return homePageLoading;
 }
 
+/* SILENT HOME REFRESH
+   FETCHES THE LATEST HOME CONTENT WHEN
+   THE USER RETURNS TO HOME.
+   NO REFRESH BUTTON OR INDICATOR IS SHOWN.
+*/
+
+async function refreshHomeSilently(){
+
+if(!db||!homePageLoaded)return;
+
+try{
+
+const snapshot=await get(ref(db,"kulzzyContent/home"));
+
+homePageHTML=snapshot.exists()
+?getPageHTML(snapshot.val())
+:"";
+
+homePageLoaded=true;
+
+if($("kulzzyHomePageContent")?.classList.contains("open")){
+renderHomeOverlay();
+}
+
+}catch(error){
+
+console.warn("Silent Home refresh failed:",error);
+
+}
+
+}
+
 function closeHomePage(){
 $("kulzzyHomePageContent")?.classList.remove("open");
 }
@@ -2235,6 +2267,12 @@ document.querySelectorAll(".kulzzySection").forEach(item=>{
 item.classList.remove("active");
 });
 
+/* REFRESH HOME SILENTLY WHEN RETURNING TO IT */
+
+if(homePageLoaded){
+refreshHomeSilently();
+}
+
 openHomePage();
 
 return;
@@ -2517,7 +2555,7 @@ hideIndicator();
 
 
 /* =========================================
-   FORCE REFRESH WISHES AND OTHER SECTIONS
+   FORCE REFRESH B2B AND OTHER SECTIONS
 ========================================= */
 
 async function refreshPublishedSection(section){
@@ -2532,11 +2570,11 @@ if(!db){
 throw new Error("Firebase connection is not available.");
 }
 
-/* WISHES MUST REFRESH BOTH DATABASE PATHS */
+/* B2B MUST REFRESH BOTH DATABASE PATHS */
 
 if(section==="wishes"){
 
-showIndicator("Refreshing all Wishes sections...",0);
+showIndicator("Refreshing all B2B sections...",0);
 
 try{
 
@@ -2564,7 +2602,7 @@ return;
 
 }catch(error){
 
-console.error("Wishes refresh failed:",error);
+console.error("B2B refresh failed:",error);
 
 throw error;
 
@@ -2695,13 +2733,15 @@ return;
 
 const section=activeSection.id.replace("kulzzy-","");
 
+const displayName=section==="wishes"?"B2B":section.toUpperCase();
+
 refreshing=true;
 
 tracking=false;
 armed=false;
 currentDistance=0;
 
-showIndicator("Refreshing "+section.toUpperCase()+"...",0);
+showIndicator("Refreshing "+displayName+"...",0);
 
 try{
 
@@ -2725,7 +2765,7 @@ await refreshPublishedSection(section);
 
 }
 
-showIndicator(section.toUpperCase()+" refreshed!",0);
+showIndicator(displayName+" refreshed!",0);
 
 }catch(error){
 
